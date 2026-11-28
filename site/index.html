@@ -75,6 +75,16 @@ footer{border-top:1px solid var(--bord);padding:24px 0 40px;color:var(--doux);fo
     <li>L'équipe travaille tant que l'application reste ouverte et que l'ordinateur est allumé. Pour l'arrêter : « Quitter l'application » dans le tableau de bord.</li>
   </ul>
 </section>
+<!-- Futur bouton de paiement : coller le lien Revolut (https://…) et le texte du prix dans les deux attributs ci-dessous.
+     Tant que data-lien est vide, rien ne s'affiche. -->
+<section id="paiement" data-lien="" data-prix="" hidden style="padding-top:0">
+  <div class="carte"><h3>Acheter l'application</h3><p id="paiement-prix"></p><a id="paiement-bouton" class="bouton" target="_blank" rel="noopener">Payer avec Revolut</a></div>
+</section>
+<script>
+(function(){var s=document.getElementById("paiement"),l=s.dataset.lien;
+if(l.indexOf("https://")!==0)return;
+document.getElementById("paiement-bouton").href=l;document.getElementById("paiement-prix").textContent=s.dataset.prix;s.hidden=false})();
+</script>
 <section>
   <h2>Android : ce que l'application fait, et ne fait pas</h2>
   <div class="grille large">
