@@ -61,7 +61,8 @@ fausse = "rk_test_" + "A1" * 15
 compta.connecter("stripe", {"cle": fausse})
 compta.connecter("paypal", {"identifiant": "I" * 40, "secret": "S" * 40, "essai": True})
 brut = compta.SECRETS.read_text(encoding="utf-8")
-ok(fausse not in brut and "SSSS" not in brut and (os.name != "nt" or brut.startswith("dpapi:")), "clés chiffrées sur le disque")
+ok((fausse not in brut and "SSSS" not in brut and brut.startswith("dpapi:")) if os.name == "nt" else (os.stat(compta.SECRETS).st_mode & 0o077) == 0,
+   "clés chiffrées sous Windows ; ailleurs, fichier lisible par le seul utilisateur")
 vue = json.dumps(compta.tout())
 ok(fausse not in vue and "SSSS" not in vue and compta.connexions()["stripe"]["connecte"], "les clés ne sont jamais renvoyées à l'écran")
 
