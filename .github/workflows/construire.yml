@@ -66,7 +66,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { machine: macos-14, nom: AppleSilicon }
+          - { machine: macos-15, nom: AppleSilicon }
           - { machine: macos-15-intel, nom: Intel }
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 25
