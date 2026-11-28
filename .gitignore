@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+*.db
+reglages.json
+config.py
+data/
+*.mp4
+*.apk
+*.keystore

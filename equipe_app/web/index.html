@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebRénov Équipe</title>
+<style>
+:root{--nuit:#0b1026;--carte:#141b3a;--bord:#27305c;--violet:#8b5cf6;--bleu:#3b82f6;--cyan:#22d3ee;--texte:#e8ebff;--doux:#9aa3cc}
+*{box-sizing:border-box}body{margin:0;background:var(--nuit);color:var(--texte);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--bord)}
+h1{font-size:19px;margin:0;background:linear-gradient(90deg,var(--violet),var(--bleu),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:17px;margin:26px 0 10px}h3{font-size:15px;margin:0 0 6px}
+main{max-width:1100px;margin:0 auto;padding:16px 20px 60px}
+nav{display:flex;gap:4px;flex-wrap:wrap;max-width:1100px;margin:0 auto;padding:10px 20px 0}
+button{font:inherit;color:#fff;background:linear-gradient(90deg,var(--violet),var(--bleu));border:0;border-radius:9px;padding:8px 14px;cursor:pointer}
+button.sec{background:var(--carte);border:1px solid var(--bord)}button:disabled{opacity:.5;cursor:default}
+nav button{background:none;color:var(--doux);border-radius:9px 9px 0 0}nav button.on{background:var(--carte);color:#fff;box-shadow:inset 0 -2px 0 var(--cyan)}
+.badge{border:1px solid var(--bord);border-radius:99px;padding:3px 11px;font-size:13px;color:var(--doux)}
+.badge.essai{border-color:var(--cyan);color:var(--cyan)}.badge.reel{border-color:#fbbf24;color:#fbbf24}
+.grille{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:14px;min-width:0}
+.n{font-size:27px;font-weight:700;color:var(--cyan)}.doux{color:var(--doux);font-size:13px}
+details{background:var(--carte);border:1px solid var(--bord);border-radius:12px;margin:8px 0;padding:10px 14px}summary{cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1026;border:1px solid var(--bord);border-radius:9px;padding:10px;font:13px/1.45 ui-monospace,Consolas,monospace}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{border-bottom:1px solid var(--bord);padding:6px 8px;text-align:left;vertical-align:top}
+a{color:var(--cyan)}label{display:block;margin:10px 0 3px;font-size:13.5px;color:var(--doux)}
+input,select,textarea{width:100%;font:inherit;color:var(--texte);background:#0b1026;border:1px solid var(--bord);border-radius:9px;padding:9px 11px}
+input[type=checkbox]{width:auto;margin-right:8px}
+.deux{display:grid;gap:0 16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.alerte{border:1px solid #fbbf24;border-radius:12px;padding:10px 14px;margin:10px 0}
+#message{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:92vw;background:#fff;color:#111;border-radius:10px;padding:10px 16px;display:none;z-index:9}
+.ligne{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.scroll{overflow-x:auto}
+</style></head><body>
+<header><h1>WebRénov Équipe</h1><span id="mode" class="badge"></span><span id="activite" class="badge"></span>
+<span style="flex:1"></span><button id="basculer"></button><button id="maintenant" class="sec">Faire un passage maintenant</button></header>
+<nav id="onglets"></nav><main id="vue"></main><div id="message" role="status"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lien=u=>/^https?:\/\//.test(u||"")?`<a href="${esc(u)}" target="_blank" rel="noopener">voir la maquette</a>`:"";
+const quand=t=>t?esc(t.slice(8,10)+"/"+t.slice(5,7)+" "+t.slice(11,16)):"";
+let E=null,onglet="tableau",appairage=false,minuteur;
+
+function dire(t){const m=$("#message");m.textContent=t;m.style.display="block";clearTimeout(minuteur);minuteur=setTimeout(()=>m.style.display="none",6000)}
+async function api(chemin,corps){
+  const r=await fetch(chemin,corps===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-WR":"1"},body:JSON.stringify(corps)});
+  const j=await r.json();
+  if(r.status===401){ecranCode();throw new Error("accès non autorisé")}
+  if(!r.ok)throw new Error(j.erreur||r.status);
+  return j;
+}
+async function agir(chemin,corps,ok){try{const j=await api(chemin,corps);if(ok)dire(typeof ok==="function"?ok(j):ok);await rafraichir(true);return j}catch(e){dire(e.message)}}
+
+function ecranCode(){
+  if(appairage)return;appairage=true;$("#onglets").innerHTML="";$("#basculer").style.display=$("#maintenant").style.display="none";
+  $("#vue").innerHTML=`<div class="carte" style="max-width:420px;margin:40px auto"><h3>Connexion</h3>
+  <p class="doux">Sur l'ordinateur : ouvrez l'application (elle affiche le tableau de bord toute seule). Depuis le téléphone : tapez le code affiché dans Réglages → Téléphone.</p>
+  <label>Code d'appairage</label><input id="code" autocapitalize="characters" autocomplete="off"><div class="ligne"><button id="ok">Se connecter</button></div></div>`;
+  $("#ok").onclick=async()=>{try{await api("/api/appairer",{code:$("#code").value});location.reload()}catch(e){dire(e.message)}};
+}
+
+const ONGLETS={tableau:"Tableau de bord",dossiers:"Dossiers",reponses:"Réponses et relances",journal:"Journal",prospects:"Prospects",reglages:"Réglages"};
+function dessinerOnglets(){
+  const liste=Object.entries(ONGLETS).filter(([k])=>E.local||!["prospects","reglages"].includes(k));
+  $("#onglets").innerHTML=liste.map(([k,t])=>`<button data-o="${k}" class="${k===onglet?"on":""}">${t}</button>`).join("");
+  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{onglet=b.dataset.o;rafraichir(true)});
+}
+
+const VUES={
+async tableau(){
+  let h="";
+  if(E.manques.length)h+=`<div class="alerte"><b>Premier lancement.</b> Il reste à indiquer : ${E.manques.map(esc).join(", ")}. ${E.local?'<button data-aller="reglages">Ouvrir les réglages</button>':""}</div>`;
+  else if(!E.mode_reel)h+=`<div class="alerte"><b>Mode essai.</b> Tous les messages partent vers votre propre boîte, au plus 2 dossiers par jour. Aucun prospect n'est contacté.</div>`;
+  if(E.erreur)h+=`<div class="alerte">Dernière erreur : ${esc(E.erreur)}</div>`;
+  h+=`<div class="grille">${Object.entries(E.chiffres).map(([k,v])=>`<div class="carte"><div class="n">${esc(v)}</div><div class="doux">${esc(k)}</div></div>`).join("")}</div>`;
+  h+=`<h2>Les cinq agents</h2><div class="grille">${E.agents.map((a,i)=>`<div class="carte"><h3>${i+1}. ${esc(a.nom)}</h3><div>${esc(a.dossiers)} dossier(s) en main</div>
+     <div class="doux">${a.dernier.quoi?quand(a.dernier.quand)+" — "+esc(a.dernier.quoi):"rien pour l'instant"}</div></div>`).join("")}</div>`;
+  h+=`<p class="doux">${E.dernier?"Dernier passage : "+quand(E.dernier)+". ":""}L'équipe travaille tant que l'application reste ouverte (fermer cet onglet ne l'arrête pas). Version ${esc(E.version)}.</p>`;
+  if(E.local)h+=`<div class="ligne"><button class="sec" id="quitter">Quitter l'application</button></div>`;
+  return h;
+},
+async dossiers(){
+  const ds=await api("/api/dossiers");
+  if(!ds.length)return `<p class="doux">Aucun dossier. Ajoutez des prospects puis lancez un passage.</p>`;
+  return ds.map(d=>`<details data-id="d${d.id}"><summary><b>${esc(d.nom)}</b> ${d.essai?'<span class="badge essai">essai</span>':""} — ${esc(d.etape.replaceAll("_"," "))} · chez ${esc(d.agent)} <span class="doux">${quand(d.maj)}</span></summary>
+   <p class="doux">${esc(d.secteur)} · ${esc(d.ville)} · ${esc(d.email)} · ${esc(d.telephone)} ${lien(d.url)}</p>
+   <div class="scroll"><table><tr><th>Quand</th><th>De → vers</th><th>Quoi</th></tr>${d.journal.map(j=>`<tr><td>${quand(j.quand)}</td><td>${esc(j.de)} → ${esc(j.vers)}</td><td>${esc(j.quoi)}</td></tr>`).join("")}</table></div>
+   ${d.demandes.length?`<h3>Changements demandés</h3>${d.demandes.map(x=>`<pre>${esc(x.texte)}</pre>`).join("")}`:""}
+   ${E.local&&d.essai&&["envoye","reponse_envoyee","a_reprendre"].includes(d.etape)?`<label>Essai : jouez le client</label><textarea rows="2" id="sim${d.id}">Bonjour, la maquette est jolie. Pouvez-vous changer les photos ? Et c'est combien ?</textarea><div class="ligne"><button data-simuler="${d.id}">Simuler sa réponse</button></div>`:""}
+  </details>`).join("");
+},
+async reponses(){
+  const ds=await api("/api/dossiers");
+  const attente=ds.filter(d=>d.etape==="reponse_a_valider");
+  let h=`<h2>Réponses à valider (${attente.length})</h2>`;
+  h+=attente.map(d=>`<div class="carte" style="margin-bottom:12px"><h3>${esc(d.nom)} ${d.essai?'<span class="badge essai">essai</span>':""}</h3>
+    <div class="doux">Son message</div><pre>${esc((d.messages.filter(m=>m.direction==="in").pop()||{}).corps)}</pre><div class="doux">Réponse préparée</div><pre>${esc(d.brouillon)}</pre>
+    <div class="ligne"><button data-valider="${d.id}">Envoyer cette réponse</button><button class="sec" data-ignorer="${d.id}">Je m'en occupe</button></div></div>`).join("")||`<p class="doux">Rien à valider.</p>`;
+  const recues=ds.flatMap(d=>d.messages.filter(m=>m.direction==="in").map(m=>({...m,nom:d.nom}))).sort((a,b)=>b.date.localeCompare(a.date));
+  h+=`<h2>Réponses reçues (${recues.length})</h2>`+(recues.map(m=>`<details><summary><b>${esc(m.nom)}</b> <span class="doux">${quand(m.date)}</span></summary><pre>${esc(m.corps)}</pre></details>`).join("")||`<p class="doux">Aucune pour l'instant.</p>`);
+  const rel=ds.filter(d=>!d.essai&&["equipe_envoyé"].includes(d.statut));
+  h+=`<h2>Suivi des relances (${rel.length})</h2><div class="scroll"><table><tr><th>Prospect</th><th>Relances faites</th><th>Dernière</th></tr>${rel.map(d=>`<tr><td>${esc(d.nom)}</td><td>${esc(d.relances)}</td><td>${quand(d.derniere_relance)||"—"}</td></tr>`).join("")}</table></div>`;
+  return h;
+},
+async journal(){
+  const j=await api("/api/journal");
+  return `<h2>Journal des passages entre agents</h2><div class="scroll"><table><tr><th>Quand</th><th>Dossier</th><th>De → vers</th><th>Quoi</th></tr>${j.map(x=>`<tr><td>${quand(x.quand)}</td><td>${esc(x.nom)}${x.essai?" (essai)":""}</td><td>${esc(x.de)} → ${esc(x.vers)}</td><td>${esc(x.quoi)}</td></tr>`).join("")}</table></div>`;
+},
+async prospects(){
+  return `<h2>Donner des prospects à l'équipe</h2><p class="doux">Uniquement des adresses publiées par les entreprises elles-mêmes. Vous restez responsable du respect des règles de prospection de votre pays (information, droit d'opposition).</p>
+  <div class="carte"><h3>Chercher dans OpenStreetMap</h3><p class="doux">Entreprises d'une commune qui publient un email et n'indiquent pas de site. Gratuit, sans clé ; les résultats dépendent de la commune.</p><label>Nom exact de la commune</label><input id="ville"><div class="ligne"><button id="chercher">Chercher</button></div></div>
+  <div class="carte" style="margin-top:12px"><h3>Importer un fichier CSV</h3><p class="doux">Colonnes : nom, email (obligatoires), secteur, ville, adresse, telephone, website, description, source.</p><input type="file" id="fichier" accept=".csv,text/csv"></div>
+  <div class="carte" style="margin-top:12px"><h3>Ajouter à la main</h3><div class="deux">${[["nom","Nom"],["email","Email publié"],["secteur","Métier (ex. boulangerie, plombier, gîte)"],["ville","Ville"],["adresse","Adresse"],["telephone","Téléphone"],["website","Site actuel (s'il existe)"],["source","Où cette adresse est publiée"]].map(([k,t])=>`<div><label>${t}</label><input data-p="${k}"></div>`).join("")}</div><div class="ligne"><button id="ajouter">Ajouter</button></div></div>`;
+},
+async reglages(){
+  const r=E.reglages;
+  const c=(k,t,type="text",aide="")=>`<div><label>${t}</label><input data-r="${k}" type="${type}" value="${type==="password"?"":esc(r[k])}" ${type==="password"?`autocomplete="new-password" placeholder="${r[k+"_present"]?"déjà enregistré — laisser vide pour le garder":"à saisir"}"`:""}>${aide?`<div class="doux">${aide}</div>`:""}</div>`;
+  const coche=(k,t)=>`<label><input type="checkbox" data-r="${k}" ${r[k]?"checked":""}>${t}</label>`;
+  return `<p class="doux">Tout ce que vous saisissez ici reste sur cet ordinateur. Les mots de passe et jetons ne sont jamais réaffichés.</p>
+  <h2>1. Votre agence</h2><div class="deux">${c("nom_agence","Nom de l'agence")}${c("signature","Votre nom (signature)")}${c("telephone","Votre téléphone")}${c("ville_agence","Votre ville")}${c("prix_creation","Prix de création en € (facultatif)")}${c("prix_mensuel","Abonnement mensuel en € (facultatif)")}${c("lien_paiement","Lien de paiement https (facultatif)")}</div>
+  <h2>2. Votre messagerie</h2><p class="doux">Avec Gmail : activez la validation en deux étapes, puis créez un « mot de passe d'application » dans votre compte Google. N'utilisez pas votre mot de passe habituel.</p>
+  <div class="deux">${c("mail_adresse","Adresse email","email")}${c("mail_mdp","Mot de passe d'application","password")}${c("smtp_hote","Serveur d'envoi (SMTP)")}${c("smtp_port","Port SMTP","number")}${c("imap_hote","Serveur de lecture (IMAP)")}${c("imap_port","Port IMAP","number")}</div>
+  <h2>3. Mise en ligne des maquettes</h2><label>Méthode</label><select data-r="publication"><option value="github" ${r.publication==="github"?"selected":""}>Mon dépôt GitHub Pages</option><option value="dossier" ${r.publication==="dossier"?"selected":""}>Un dossier de mon ordinateur, synchronisé avec mon hébergeur</option></select>
+  <div class="deux">${c("github_depot","Dépôt GitHub (compte/depot)","text","Dépôt public avec GitHub Pages activé.")}${c("github_jeton","Jeton GitHub","password","Jeton « fine-grained » limité à ce dépôt, droit Contents : read and write.")}${c("dossier_site","Dossier du site (méthode dossier)")}${c("adresse_site","Adresse publique (méthode dossier, ou domaine personnalisé)")}</div>
+  <h2>4. Rythme et prudence</h2><div class="deux">${c("par_jour","Nouveaux prospects par jour","number")}${c("plafond_messages","Messages au maximum par jour","number")}${c("heure_debut","Début des envois (heure)","number")}${c("heure_fin","Fin des envois (heure)","number")}${c("relances_max","Relances au maximum","number")}${c("relances_ecart_jours","Jours entre deux relances","number")}${c("pause_minutes","Minutes entre deux passages","number")}</div>
+  ${coche("reponses_auto","Envoyer les réponses sans me demander (sinon elles attendent mon accord)")}
+  <h2>5. Téléphone (facultatif)</h2>${coche("acces_telephone","Autoriser le suivi depuis mon téléphone, sur mon réseau Wi-Fi")}
+  <p class="doux">${r.acces_telephone?`Dans l'application Android, adresse : <b>${esc(E.adresse_telephone)}:${esc(location.port)}</b> — code : <b>${esc(r.code_telephone)}</b>. `:""}Après avoir coché ou décoché, quittez et relancez l'application. La liaison n'est pas chiffrée : à réserver à votre réseau privé.</p>
+  <div class="ligne"><button id="enregistrer">Enregistrer</button><button class="sec" id="tester">Tester les connexions</button></div>
+  <h2>6. Mode</h2><div class="carte">${E.mode_reel?`<p><b>Mode réel :</b> les messages partent vers les prospects.</p><button class="sec" id="essai">Revenir au mode essai</button>`:`<p><b>Mode essai :</b> tout part vers votre boîte. Passez en mode réel quand les essais vous conviennent.</p><label><input type="checkbox" id="confirme">J'ai relu les messages d'essai et j'accepte que de vrais emails partent vers mes prospects.</label><button id="reel">Passer en mode réel</button>`}</div>`;
+}};
+
+function brancher(){
+  document.querySelectorAll("[data-aller]").forEach(b=>b.onclick=()=>{onglet=b.dataset.aller;rafraichir(true)});
+  document.querySelectorAll("[data-valider]").forEach(b=>b.onclick=()=>{b.disabled=true;agir("/api/valider",{id:+b.dataset.valider},"Réponse envoyée.")});
+  document.querySelectorAll("[data-ignorer]").forEach(b=>b.onclick=()=>agir("/api/ignorer",{id:+b.dataset.ignorer},"C'est noté."));
+  document.querySelectorAll("[data-simuler]").forEach(b=>b.onclick=()=>{b.disabled=true;agir("/api/simuler",{id:+b.dataset.simuler,message:$("#sim"+b.dataset.simuler).value},"Réponse simulée : voyez « Réponses et relances ».")});
+  const sur=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+  sur("#quitter",async()=>{if(confirm("Quitter ? L'équipe s'arrêtera.")){await api("/api/quitter",{});document.body.innerHTML="<p style='padding:30px'>Application fermée.</p>";}});
+  sur("#enregistrer",()=>{const c={};document.querySelectorAll("[data-r]").forEach(i=>c[i.dataset.r]=i.type==="checkbox"?i.checked:i.value);agir("/api/reglages",c,"Réglages enregistrés sur cet ordinateur.")});
+  sur("#tester",()=>{dire("Test en cours…");agir("/api/tester",{},j=>"Messagerie : "+(j.messagerie||"OK")+" — Publication : "+(j.publication||"OK"))});
+  sur("#reel",()=>agir("/api/mode",{reel:true,confirmation:$("#confirme").checked},"Mode réel activé."));
+  sur("#essai",()=>agir("/api/mode",{reel:false},"Mode essai."));
+  sur("#chercher",()=>{dire("Recherche en cours (jusqu'à 2 minutes)…");agir("/api/chercher",{ville:$("#ville").value},j=>j.ajoutes+" prospect(s) ajouté(s).")});
+  sur("#ajouter",()=>{const c={};document.querySelectorAll("[data-p]").forEach(i=>c[i.dataset.p]=i.value);agir("/api/ajouter",c,j=>j.ajoutes?"Prospect ajouté.":"Non ajouté : nom ou email manquant, ou déjà présent.")});
+  const f=$("#fichier");if(f)f.onchange=async()=>{if(f.files[0])agir("/api/importer",{csv:await f.files[0].text()},j=>j.ajoutes+" ajouté(s) sur "+j.lus+" ligne(s).")};
+}
+
+async function rafraichir(force){
+  try{
+    E=await api("/api/etat");appairage=false;
+    $("#mode").textContent=E.mode_reel?"Mode réel":"Mode essai";$("#mode").className="badge "+(E.mode_reel?"reel":"essai");
+    $("#activite").textContent=E.occupe?"Passage en cours…":E.equipe_active?"Équipe au travail":"Équipe en pause";
+    const b=$("#basculer");b.textContent=E.equipe_active?"Mettre en pause":"Démarrer l'équipe";b.onclick=()=>agir("/api/equipe",{active:!E.equipe_active});
+    $("#maintenant").disabled=E.occupe;$("#maintenant").onclick=()=>agir("/api/passage",{},"Passage lancé.");
+    if(!force&&["reglages","prospects"].includes(onglet))return;                 // ne pas effacer une saisie en cours
+    if(!force&&document.activeElement&&document.activeElement.tagName==="TEXTAREA")return;
+    dessinerOnglets();
+    const ouverts=[...document.querySelectorAll("details[open][data-id]")].map(d=>d.dataset.id);
+    $("#vue").innerHTML=await VUES[onglet]();
+    ouverts.forEach(i=>{const d=document.querySelector(`details[data-id="${i}"]`);if(d)d.open=true});
+    brancher();
+  }catch(e){if(!appairage)dire(e.message==="Failed to fetch"?"L'application ne répond pas : est-elle toujours ouverte ?":e.message)}
+}
+rafraichir(true);setInterval(()=>{if(!appairage&&!document.hidden)rafraichir(false)},8000);
+</script></body></html>

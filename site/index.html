@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L'équipe d'agents WebRénov — l'application</title>
+<meta name="description" content="Cinq agents qui choisissent vos prospects, préparent leur maquette de site, l'envoient et suivent les réponses. Pour Windows, macOS, Linux, avec pilotage Android.">
+<meta property="og:title" content="L'équipe d'agents WebRénov"><meta property="og:image" content="affiche.jpg">
+<style>
+:root{--nuit:#0b1026;--carte:#141b3a;--bord:#2a3463;--violet:#8b5cf6;--bleu:#3b82f6;--cyan:#22d3ee;--texte:#eceffF;--doux:#a5aed6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 600px at 5% 0,#8b5cf633,transparent),radial-gradient(900px 700px at 100% 30%,#22d3ee22,transparent),var(--nuit);color:var(--texte);font:16px/1.65 system-ui,"Segoe UI",Roboto,sans-serif}
+.cadre{max-width:1040px;margin:0 auto;padding:0 20px}section{padding:44px 0}
+h1{font-size:clamp(32px,6vw,58px);line-height:1.1;margin:0 0 14px;background:linear-gradient(90deg,var(--violet),var(--bleu),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(23px,3.5vw,32px);margin:0 0 18px}h3{margin:0 0 6px;font-size:18px}
+.chapo{font-size:19px;color:var(--doux);max-width:700px}
+.bouton{display:inline-block;text-decoration:none;color:#fff;background:linear-gradient(90deg,var(--violet),var(--bleu));border-radius:11px;padding:12px 20px;font-weight:600}
+.bouton.sec{background:transparent;border:1px solid var(--cyan)}
+video{width:100%;aspect-ratio:16/9;border-radius:16px;border:1px solid var(--bord);background:#000;display:block}
+.grille{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(185px,1fr))}
+.grille.large{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:15px;padding:18px;min-width:0}
+.carte p{margin:6px 0;color:var(--doux);font-size:14.5px}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--cyan));color:var(--nuit);font-weight:800;margin-bottom:10px}
+.carte .bouton{margin-top:8px;font-size:14.5px;padding:9px 15px}
+a{color:var(--cyan)}.petit{font-size:14px;color:var(--doux)}
+ul{padding-left:20px}li{margin:5px 0}
+footer{border-top:1px solid var(--bord);padding:24px 0 40px;color:var(--doux);font-size:14px}
+</style></head><body>
+<div class="cadre">
+<section>
+  <h1>L'équipe d'agents WebRénov</h1>
+  <p class="chapo">Vous vendez des sites internet aux commerces ? Cinq agents se passent chaque dossier : choisir le prospect, préparer sa maquette, la mettre en ligne, lui écrire, puis suivre sa réponse. Vous voyez tout, et vous gardez la main.</p>
+  <p><a class="bouton" href="#telecharger">Télécharger l'application</a> &nbsp; <a class="bouton sec" href="#video">Voir la vidéo</a></p>
+</section>
+<section id="video" style="padding-top:0"><video controls playsinline preload="metadata" poster="affiche.jpg" src="presentation.mp4">Votre navigateur ne lit pas la vidéo : <a href="presentation.mp4">la télécharger</a>.</video></section>
+<section>
+  <h2>Cinq agents, un dossier qui avance</h2>
+  <div class="grille">
+    <div class="carte"><span class="num">1</span><h3>Prospection</h3><p>Choisit les entreprises, uniquement avec une adresse email publiée, jamais devinée. Prépare les réponses aux clients.</p></div>
+    <div class="carte"><span class="num">2</span><h3>Création</h3><p>Rédige le brief de la maquette avec les seules informations connues. Note les changements demandés.</p></div>
+    <div class="carte"><span class="num">3</span><h3>Fabrication</h3><p>Construit la maquette, la met en ligne chez vous, puis vérifie qu'elle s'ouvre.</p></div>
+    <div class="carte"><span class="num">4</span><h3>Expédition</h3><p>Contrôle maquette, nom, adresse, doublon, horaire et plafond. Envoie, puis relance un nombre limité de fois.</p></div>
+    <div class="carte"><span class="num">5</span><h3>Réception</h3><p>Lit les réponses des prospects suivis, repère « stop », les refus, les questions, et passe le relais.</p></div>
+  </div>
+  <p class="petit">Chaque passage d'un agent à l'autre est inscrit dans un journal. Les réponses sont écrites à partir de modèles et de mots-clés : l'application n'utilise pas de modèle d'intelligence artificielle générative et ne demande aucun abonnement de ce type.</p>
+</section>
+<section>
+  <h2>Un tableau de bord dans l'application</h2>
+  <div class="grille large">
+    <div class="carte"><h3>Dossiers et journal</h3><p>Qui a quoi en main, depuis quand, et l'historique complet des passages de relais.</p></div>
+    <div class="carte"><h3>Réponses</h3><p>Chaque réponse préparée attend votre accord. Vous pouvez activer l'envoi automatique.</p></div>
+    <div class="carte"><h3>Relances</h3><p>Combien, quand, à qui. Elles s'arrêtent dès que la personne répond ou dit « stop ».</p></div>
+    <div class="carte"><h3>Mode essai au départ</h3><p>Tous les messages arrivent dans votre propre boîte. Le mode réel s'active seulement après votre confirmation.</p></div>
+  </div>
+</section>
+<section id="telecharger">
+  <h2>Télécharger</h2>
+  <div class="grille large">
+    <div class="carte"><h3>Windows 10 et 11</h3><p>Installation sans droits administrateur.</p>
+      <a class="bouton" href="https://github.com/__DEPOT__/releases/latest/download/WebRenovEquipe-Windows-installateur.exe">Installateur .exe</a>
+      <p><a href="https://github.com/__DEPOT__/releases/latest/download/WebRenovEquipe-Windows-portable.exe">Version portable</a></p></div>
+    <div class="carte"><h3>macOS</h3><p>Choisissez selon la puce de votre Mac.</p>
+      <a class="bouton" href="https://github.com/__DEPOT__/releases/latest/download/WebRenovEquipe-macOS-AppleSilicon.dmg">Puce Apple (M)</a>
+      <a class="bouton sec" href="https://github.com/__DEPOT__/releases/latest/download/WebRenovEquipe-macOS-Intel.dmg">Puce Intel</a></div>
+    <div class="carte"><h3>Linux 64 bits</h3><p>Ubuntu 22.04 ou plus récent, et distributions équivalentes.</p>
+      <a class="bouton" href="https://github.com/__DEPOT__/releases/latest/download/WebRenovEquipe-Linux-amd64.deb">Paquet .deb</a>
+      <p><a href="https://github.com/__DEPOT__/releases/latest/download/WebRenovEquipe-Linux-x86_64.tar.gz">Archive .tar.gz</a></p></div>
+    <div class="carte"><h3>Android 7 et plus</h3><p><b>Application de pilotage seulement.</b></p>
+      <a class="bouton" href="https://github.com/__DEPOT__/releases/latest/download/WebRenovEquipe-Android-pilotage.apk">Fichier .apk</a></div>
+  </div>
+  <p class="petit"><a href="https://github.com/__DEPOT__/releases/latest">Toutes les versions et les empreintes SHA-256</a></p>
+  <h3>Au premier lancement</h3>
+  <ul class="petit">
+    <li>Les exécutables ne sont pas signés par un éditeur payant. <b>Windows</b> : « Informations complémentaires » puis « Exécuter quand même ». <b>macOS</b> : ouvrez l'application une fois, puis Réglages Système → Confidentialité et sécurité → « Ouvrir quand même ».</li>
+    <li>L'application ouvre son tableau de bord dans votre navigateur. L'assistant vous demande le nom de votre agence, votre messagerie (avec Gmail : un « mot de passe d'application ») et l'endroit où publier les maquettes (votre dépôt GitHub Pages et un jeton limité à ce dépôt, ou un dossier synchronisé avec votre hébergeur).</li>
+    <li>Vos identifiants restent sur votre machine : chiffrés par Windows sur PC ; sur macOS et Linux, dans un fichier lisible par votre seul compte, sans chiffrement.</li>
+    <li>L'équipe travaille tant que l'application reste ouverte et que l'ordinateur est allumé. Pour l'arrêter : « Quitter l'application » dans le tableau de bord.</li>
+  </ul>
+</section>
+<section>
+  <h2>Android : ce que l'application fait, et ne fait pas</h2>
+  <div class="grille large">
+    <div class="carte"><h3>Elle fait</h3><ul><li>afficher le tableau de bord de votre ordinateur ;</li><li>suivre dossiers, journal, réponses et relances ;</li><li>démarrer, mettre en pause, lancer un passage ;</li><li>envoyer ou écarter une réponse préparée.</li></ul></div>
+    <div class="carte"><h3>Elle ne fait pas</h3><ul><li>faire tourner l'équipe sur le téléphone : Android coupe les services qui travaillent longtemps en arrière-plan ;</li><li>envoyer ou lire elle-même des emails ;</li><li>fonctionner si l'ordinateur est éteint ou hors du même réseau Wi-Fi ;</li><li>modifier les réglages ou les identifiants ;</li><li>vous prévenir par notification.</li></ul></div>
+  </div>
+  <p class="petit">Activez d'abord « Réglages → Téléphone » sur l'ordinateur, relancez l'application, puis saisissez l'adresse et le code dans l'application Android. La liaison locale n'est pas chiffrée : utilisez-la sur votre réseau privé uniquement. L'APK est une version de test installée hors Play Store (autorisez l'installation depuis votre navigateur) ; pour passer à une version plus récente, désinstallez d'abord l'ancienne.</p>
+</section>
+<section>
+  <h2>Prospecter proprement</h2>
+  <p class="petit">Vous choisissez les prospects : import CSV, saisie à la main, ou recherche dans OpenStreetMap (données © contributeurs OpenStreetMap, licence ODbL ; les résultats varient beaucoup d'une commune à l'autre). Chaque message indique la provenance de l'adresse et permet de dire « stop ». Des plafonds d'envoi et des horaires sont appliqués. Vous restez responsable du respect des règles de prospection de votre pays et des conditions de votre fournisseur de messagerie. Les maquettes utilisent des photos et des vidéos d'exemple (Unsplash et Mixkit), à remplacer par celles du client.</p>
+</section>
+<footer>L'équipe d'agents WebRénov · <a href="https://github.com/__DEPOT__">code et construction sur GitHub</a></footer>
+</div></body></html>

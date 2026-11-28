@@ -1,0 +1,179 @@
+name: Construire et publier
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: construire
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - id: v
+        run: echo "version=$(python -c 'import equipe_app; print(equipe_app.__version__)')" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt pyinstaller
+      - run: python packaging/construire.py
+      - name: Vérifier que l'exécutable démarre
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/WebRenovEquipe.exe -ArgumentList '--essai-demarrage' -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'pas de réponse' }
+          if ($p.ExitCode -ne 0) { Get-Content "$env:TEMP\webrenov-essai.log" -ErrorAction SilentlyContinue; throw "code $($p.ExitCode)" }
+      - name: Installateur
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc /DVersion=${{ needs.tests.outputs.version }} packaging\windows.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup' }
+          Copy-Item dist/WebRenovEquipe.exe sortie/WebRenovEquipe-Windows-portable.exe
+      - name: Vérifier l'installation
+        shell: pwsh
+        run: |
+          Start-Process sortie/WebRenovEquipe-Windows-installateur.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/DIR=C:\essai' -Wait
+          $p = Start-Process C:\essai\WebRenovEquipe.exe -ArgumentList '--essai-demarrage' -PassThru
+          if (-not $p.WaitForExit(120000) -or $p.ExitCode -ne 0) { throw "l'application installée ne démarre pas" }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: sortie/* }
+
+  macos:
+    needs: tests
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { machine: macos-14, nom: AppleSilicon }
+          - { machine: macos-15-intel, nom: Intel }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt pyinstaller
+      - run: python packaging/construire.py
+      - name: Vérifier que l'application démarre
+        run: dist/WebRenovEquipe.app/Contents/MacOS/WebRenovEquipe --essai-demarrage || { cat "$TMPDIR/webrenov-essai.log"; exit 1; }
+      - name: Image disque
+        run: |
+          mkdir -p sortie dmg
+          codesign --force --deep --sign - dist/WebRenovEquipe.app
+          cp -R dist/WebRenovEquipe.app dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "WebRenov Equipe" -srcfolder dmg -ov -format UDZO "sortie/WebRenovEquipe-macOS-${{ matrix.nom }}.dmg"
+      - uses: actions/upload-artifact@v4
+        with: { name: "macos-${{ matrix.nom }}", path: sortie/* }
+
+  linux:
+    needs: tests
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt pyinstaller
+      - run: python packaging/construire.py
+      - run: bash packaging/linux.sh ${{ needs.tests.outputs.version }}
+      - name: Vérifier le paquet installé
+        run: |
+          sudo apt-get install -y ./sortie/WebRenovEquipe-Linux-amd64.deb
+          webrenov-equipe --essai-demarrage || { cat /tmp/webrenov-essai.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: sortie/* }
+
+  android:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - run: gradle -p android assembleDebug --no-daemon
+      - run: |
+          mkdir -p sortie
+          cp android/app/build/outputs/apk/debug/app-debug.apk sortie/WebRenovEquipe-Android-pilotage.apk
+          "$ANDROID_HOME"/build-tools/*/apksigner verify sortie/WebRenovEquipe-Android-pilotage.apk 2>/dev/null || \
+            "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner" verify sortie/WebRenovEquipe-Android-pilotage.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: sortie/* }
+
+  video:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install pillow edge-tts
+      - run: python video/rendre_video.py sortie
+      - run: |
+          test "$(stat -c%s sortie/presentation.mp4)" -lt 31457280
+          ffprobe -v error -show_entries format=duration -show_entries stream=codec_name,width,height -of default=noprint_wrappers=1 sortie/presentation.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: video, path: sortie/* }
+
+  publier:
+    needs: [tests, windows, macos, linux, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "{windows,macos-*,linux,android}", path: fichiers, merge-multiple: true }
+      - run: cd fichiers && sha256sum WebRenovEquipe-* > SHA256SUMS.txt && ls -l
+      - name: Publier la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: v${{ needs.tests.outputs.version }}
+        run: |
+          gh release view "$V" >/dev/null 2>&1 || gh release create "$V" --target "$GITHUB_SHA" --title "WebRénov Équipe $V" --notes-file packaging/notes-version.md
+          gh release upload "$V" fichiers/* --clobber
+
+  site:
+    needs: [publier, video]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: video, path: video-rendue }
+      - name: Mettre le site en ligne (branche gh-pages)
+        run: |
+          mkdir -p public && cp -R site/. public/ && cp video-rendue/presentation.mp4 video-rendue/affiche.jpg public/
+          sed -i "s#__DEPOT__#${GITHUB_REPOSITORY}#g" public/index.html
+          touch public/.nojekyll
+          cd public
+          git init -q -b gh-pages
+          git config user.name "WebRenov" && git config user.email "webrenov@users.noreply.github.com"
+          git add -A && git commit -qm "Site"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
