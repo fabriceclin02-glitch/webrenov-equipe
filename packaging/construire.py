@@ -1,15 +1,19 @@
-"""Construit l'exécutable avec PyInstaller sur la machine de GitHub Actions.   python packaging/construire.py [--dossier]"""
+"""Construit le logiciel avec PyInstaller (sur les machines de GitHub Actions).   python packaging/construire.py"""
 import os, sys
 import PyInstaller.__main__
 
-mac = sys.platform == "darwin"
-nom = "webrenov-equipe" if sys.platform.startswith("linux") else "WebRenovEquipe"
-args = ["lancer.py", "--name", nom, "--noconfirm", "--clean", "--collect-data", "certifi",
-        "--add-data", f"equipe_app/web{os.pathsep}equipe_app/web",
-        "--add-data", f"equipe_app/maquette{os.pathsep}equipe_app/maquette",
-        "--onedir" if mac else "--onefile"]
-if not sys.platform.startswith("linux"):
-    args.append("--windowed")
+linux, mac = sys.platform.startswith("linux"), sys.platform == "darwin"
+args = ["lancer.py", "--name", "webrenov-equipe" if linux else "WebRenovEquipe", "--noconfirm", "--clean",
+        "--collect-data", "certifi", "--onedir" if mac else "--onefile"]
+for source, cible in [("bureau.html", "."), ("gestion.html", "."), ("reglages.html", "."), ("tableau.html", "."),
+                      ("config.exemple.ini", "."), ("equipe/modeles", "equipe/modeles")]:
+    args += ["--add-data", f"{source}{os.pathsep}{cible}"]
+for lourd in ("playwright", "kokoro_onnx", "onnxruntime", "numpy"):      # la vidéo s'installe à part
+    args += ["--exclude-module", lourd]
+if not linux:
+    args += ["--windowed"]
+if sys.platform == "win32":
+    args += ["--icon", "icone.ico"]
 if mac:
-    args += ["--osx-bundle-identifier", "fr.webrenov.equipe"]
+    args += ["--osx-bundle-identifier", "fr.webrenov.equipe8"]
 PyInstaller.__main__.run(args)

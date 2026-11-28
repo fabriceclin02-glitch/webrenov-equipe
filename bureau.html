@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Web Rénov Équipe</title>
+<style>
+:root{--fond:#000;--col:#0c0c0d;--carte:#161618;--carte2:#212124;--trait:#27272a;--txt:#f4f4f5;--mute:#8e8e96;--ok:#34d399;--att:#fbbf24;--non:#f87171}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--fond);color:var(--txt);font:14.5px/1.55 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}a{color:var(--txt)}
+.app{display:grid;grid-template-columns:268px minmax(0,1fr) 390px;height:100%}.app.sans{grid-template-columns:268px minmax(0,1fr)}.app.sans .droite{display:none}
+.gauche,.droite{background:var(--col);display:flex;flex-direction:column;min-height:0}.gauche{border-right:1px solid var(--trait)}.droite{border-left:1px solid var(--trait)}
+.marque{padding:14px 16px 8px;font-weight:700;font-size:15px}
+.nouveau{margin:4px 12px 10px;padding:9px 12px;border:1px solid var(--trait);border-radius:99px;text-align:left}.nouveau:hover,.item:hover{background:var(--carte)}
+.liste{flex:1;overflow:auto;padding:0 8px}.titre{font-size:11px;color:var(--mute);letter-spacing:.09em;text-transform:uppercase;margin:14px 10px 4px}
+.item{display:flex;gap:10px;align-items:center;width:100%;padding:7px 10px;border-radius:12px;text-align:left}.item.on{background:var(--carte2)}
+.item span.n{display:block;font-weight:600}.item span.s{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item>div{min-width:0;flex:1}
+.av{display:block;width:34px;height:34px;flex:none;position:relative}.av svg{width:100%;height:100%;display:block}.point{width:9px;height:9px;border-radius:50%;flex:none}
+.pieds{border-top:1px solid var(--trait);padding:10px 12px;display:grid;gap:6px}.pieds .l{display:flex;gap:6px;flex-wrap:wrap}
+.b{border:1px solid var(--trait);border-radius:99px;padding:6px 12px;font-size:13px}.b:hover{background:var(--carte2)}.b.plein{background:var(--txt);color:#000;border-color:var(--txt);font-weight:600}.b.rouge{border-color:#7f1d1d;color:var(--non)}
+.centre{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tete{display:flex;gap:12px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--trait)}.tete .nom{font-weight:700;font-size:16px;text-align:left}.tete small{display:block;color:var(--mute);font-weight:400;font-size:12px}.pousse{flex:1}
+#bandeau{padding:7px 18px;font-size:13px;color:var(--att);border-bottom:1px solid var(--trait);display:none}
+.fil{flex:1;overflow:auto;padding:22px max(18px,calc((100% - 760px)/2))}
+.msg{display:flex;gap:10px;margin:0 0 16px}.msg.moi{justify-content:flex-end}.msg .t{max-width:82%;white-space:pre-wrap;overflow-wrap:anywhere}.msg.moi .t{background:var(--carte2);padding:9px 15px;border-radius:20px 20px 6px 20px}
+.msg .q{font-size:11.5px;color:var(--mute)}.msg .av{width:28px;height:28px}
+.activite{margin:0 0 14px 38px;font-size:12.5px;color:var(--mute);border-left:2px solid var(--trait);padding-left:10px}
+.accord{margin:0 0 16px 38px;border:1px solid var(--att);border-radius:16px;padding:13px 15px;max-width:560px}.accord .l{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.accueil{text-align:center;color:var(--mute);margin-top:6vh}.accueil .av{width:84px;height:84px;margin:0 auto 10px}.accueil b{display:block;color:var(--txt);font-size:22px}
+.idees{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.saisie{padding:8px max(18px,calc((100% - 760px)/2)) 16px}.pilule{display:flex;align-items:flex-end;gap:6px;background:var(--carte);border:1px solid var(--trait);border-radius:26px;padding:7px 8px 7px 18px}
+.pilule textarea{flex:1;background:none;border:0;outline:0;resize:none;max-height:140px;padding:7px 0;min-width:0}.rond{width:38px;height:38px;border-radius:50%;flex:none;background:var(--carte2)}.rond.plein{background:var(--txt);color:#000}.rond.ecoute{background:var(--non);color:#000}
+.onglets{display:flex;gap:4px;padding:10px 12px;border-bottom:1px solid var(--trait)}.onglets button{padding:5px 12px;border-radius:99px;color:var(--mute)}.onglets button.on{background:var(--carte2);color:var(--txt)}
+.panneau{flex:1;overflow:auto;padding:14px}.boite{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere}
+.ecran{background:#050506;border:1px solid var(--trait);border-radius:14px;overflow:hidden}.ecran .barre{display:flex;gap:6px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--trait);font-size:12px;color:var(--mute)}.ecran .barre i{width:8px;height:8px;border-radius:50%;background:var(--carte2)}
+.ecran iframe{width:200%;height:560px;border:0;background:#fff;transform:scale(.5);transform-origin:0 0;display:block;margin-bottom:-280px}.ecran img,.ecran video{display:block;width:100%;max-height:300px;object-fit:contain}
+.console{font:12px/1.6 ui-monospace,Consolas,monospace;color:#c9c9d1;padding:10px;max-height:300px;overflow:auto;white-space:pre-wrap}
+.petit{font-size:12.5px;color:var(--mute)}label.c{display:grid;gap:3px;font-size:12px;color:var(--mute);margin-bottom:9px}
+input,select,textarea.champ{background:#050506;border:1px solid var(--trait);border-radius:10px;padding:8px 10px;min-width:0;width:100%}input[type=checkbox]{width:auto}input[type=color]{height:36px;padding:2px}
+ul{margin:4px 0;padding-left:18px}
+dialog{background:var(--col);color:var(--txt);border:1px solid var(--trait);border-radius:18px;padding:18px;width:min(430px,94vw)}dialog::backdrop{background:rgba(0,0,0,.7)}
+#annonce{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);max-width:min(600px,92vw);background:var(--txt);color:#000;border-radius:14px;padding:10px 16px;display:none;z-index:30}
+#scene{display:none;border-bottom:1px solid var(--trait);background:radial-gradient(500px 220px at 20% 40%,#3b1d7a55,transparent),#05050a;padding:10px 18px;gap:18px;align-items:center}
+#scene.on{display:flex}#sphere{width:190px;height:190px;flex:none}.slogan{font-size:clamp(18px,2.2vw,27px);font-weight:800;line-height:1.2;background:linear-gradient(90deg,#c4b5fd,#60a5fa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.menu{display:none}
+@media(max-width:1180px){.app{grid-template-columns:240px minmax(0,1fr)}.app .droite{position:fixed;right:0;top:0;bottom:0;width:min(390px,94vw);z-index:10}}
+@media(max-width:760px){#scene{padding:8px 12px;gap:10px}#sphere{width:110px;height:110px}.app,.app.sans{grid-template-columns:minmax(0,1fr)}.gauche{position:fixed;left:0;top:0;bottom:0;width:min(290px,88vw);z-index:12;display:none}.gauche.ouverte{display:flex}.menu{display:block}.fil{padding:16px 12px}.saisie{padding:8px 10px 12px}.tete{padding:8px 10px;gap:8px}}
+</style></head><body>
+<div class="app" id="app">
+<aside class="gauche" id="gauche"><div class="marque">Web Rénov Équipe</div>
+ <a class="nouveau" href="/gestion#nouveau" style="text-decoration:none;color:inherit">＋ Nouveau projet</a>
+ <button class="nouveau" data-nouveau>＋ Nouvel agent ou groupe</button>
+ <div class="liste" id="liste"></div>
+ <div class="pieds"><div class="petit" id="etatGeneral"></div><div class="l"><button class="b" id="cycle">▶ Cycle</button><button class="b rouge" id="stop">■ Tout arrêter</button><button class="b" id="go">Reprendre</button></div>
+ <div class="l"><a class="b" href="/gestion" style="text-decoration:none">💶 Projets et comptabilité</a><a class="b" href="/classique" style="text-decoration:none">Studio et dossiers</a><a class="b" href="/reglages" style="text-decoration:none">⚙ Réglages et Gmail</a><button class="b" id="quitter">Quitter le logiciel</button></div></div></aside>
+<main class="centre"><div class="tete" id="tete"></div><div id="bandeau"></div><section id="scene" aria-label="Clipia"><canvas id="sphere" width="380" height="380" role="img" aria-label="Animation 3D de Clipia"></canvas><div><div class="slogan">Rejoignez-nous pour l'avenir.</div><p class="petit">Clipia dirige votre équipe. Parlez-lui ou écrivez-lui.</p><a class="b plein" href="https://fabriceclin02-glitch.github.io/clipia/" target="_blank" rel="noopener" style="text-decoration:none">Plus de compétences : Clipia X10 ↗</a></div></section><div class="fil" id="fil" aria-live="polite"></div>
+ <div class="saisie"><div class="pilule"><textarea id="texte" rows="1" placeholder="Écris un message…" aria-label="Message"></textarea><button class="rond" id="micro" title="Dicter (le navigateur a besoin d'Internet)">🎤</button><button class="rond plein" id="envoyer" title="Envoyer">↑</button></div></div></main>
+<aside class="droite"><div class="onglets" id="onglets"></div><div class="panneau" id="panneau"></div></aside>
+</div>
+<dialog id="dlg"></dialog><div id="annonce" role="status"></div>
+<script>
+"use strict";
+let E=null,sel={type:"agent",id:"clipia"},onglet="ecran",appel=false,ecoute=null,derniere=null,minuteur,enCours=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dat=s=>{if(!s)return"";const d=new Date(s);return isNaN(d)?esc(s):d.toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})};
+const fic=p=>"/fichier?p="+encodeURIComponent(p),cre=n=>"/creation?p="+encodeURIComponent(n);
+/* Avatars originaux, dessinés en SVG */
+function avatar(a){if(a.orbe)return '<span class="av"><svg viewBox="0 0 100 100" role="img" aria-label="Clipia"><defs><radialGradient id="og" cx="38%" cy="34%"><stop offset="0" stop-color="#f3edff"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#1e3a8a"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="url(#og)"/><ellipse cx="50" cy="50" rx="46" ry="15" fill="none" stroke="#22d3ee" stroke-width="3" opacity=".8"/></svg></span>';const c=/^#[0-9a-f]{6}$/i.test(a.couleur)?a.couleur:"#8b5cf6",v=Math.abs(a.visage|0)%7;
+ const peau=["#f1c7a3","#e0ac69","#c68642","#f5d0b5","#8d5524","#ffdbac","#d29a6f"][v],chev=["#2b1d14","#b5651d","#111","#e6c36a","#3b2a20","#6b3e26","#c0392b"][v];
+ const coiffure=[`<path d="M22 40 Q22 14 50 14 Q78 14 78 40 Q70 26 50 26 Q30 26 22 40Z" fill="${chev}"/>`,`<path d="M18 52 Q16 12 50 12 Q84 12 82 52 L78 70 Q76 34 50 30 Q24 34 22 70Z" fill="${chev}"/>`,
+  `<path d="M20 44 Q20 12 50 12 Q80 12 80 44 Q72 30 58 30 L50 22 L42 30 Q28 30 20 44Z" fill="${chev}"/><circle cx="50" cy="10" r="8" fill="${chev}"/>`,`<path d="M24 38 Q26 16 50 16 Q74 16 76 38 Q66 22 50 24 Q34 22 24 38Z" fill="${chev}"/><rect x="24" y="30" width="52" height="6" rx="3" fill="${c}"/>`,
+  `<path d="M18 50 Q18 12 50 12 Q82 12 82 50 Q82 78 70 84 L70 44 Q50 36 30 44 L30 84 Q18 78 18 50Z" fill="${chev}"/>`,`<path d="M22 42 Q22 16 50 16 Q78 16 78 42 L74 34 L66 38 L58 30 L50 36 L42 30 L34 38 L26 34Z" fill="${chev}"/>`,
+  `<path d="M20 46 Q20 12 50 12 Q80 12 80 46 Q76 28 50 28 Q24 28 20 46Z" fill="${chev}"/><path d="M76 40 Q90 60 80 80" stroke="${chev}" stroke-width="9" fill="none" stroke-linecap="round"/>`][v];
+ return `<span class="av"><svg viewBox="0 0 100 100" role="img" aria-label="${esc(a.nom)}"><circle cx="50" cy="50" r="48" fill="${c}"/><path d="M18 100 Q20 74 50 72 Q80 74 82 100Z" fill="#fff" opacity=".9"/><path d="M30 100 Q32 80 50 80 Q68 80 70 100Z" fill="${c}" opacity=".7"/><rect x="43" y="60" width="14" height="14" rx="5" fill="${peau}"/><ellipse cx="50" cy="46" rx="25" ry="27" fill="${peau}"/>${coiffure}<circle cx="41" cy="48" r="3.2" fill="#1f2937"/><circle cx="59" cy="48" r="3.2" fill="#1f2937"/><path d="M42 59 Q50 65 58 59" stroke="#7c2d12" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="36" cy="56" r="4" fill="#f87171" opacity=".25"/><circle cx="64" cy="56" r="4" fill="#f87171" opacity=".25"/></svg></span>`}
+const clipia=()=>({nom:"Clipia",role:"L'intelligence qui dirige l'équipe",mission:"Demandez-moi un bilan, une relance, un projet, ou donnez un ordre à un agent.",couleur:"#7c4dff",visage:0,orbe:true,messages:E.clipia,taches:[],a_faire:[],dossiers_en_attente:[],reglages:{actif:true},etat:""});
+const agent=k=>k==="clipia"?clipia():E.agents[k]||{nom:k,couleur:"#555555",visage:0};
+const groupe=()=>E.groupes.find(g=>g.id===sel.id);
+const couleurEtat=a=>!a.reglages.actif||E.arrete?"var(--non)":a.a_faire.length+a.dossiers_en_attente.length?"var(--att)":"var(--ok)";
+function annoncer(t){const a=$("#annonce");a.textContent=t;a.style.display="block";clearTimeout(minuteur);minuteur=setTimeout(()=>a.style.display="none",7000)}
+/* Chaque agent a sa voix : même voix du système, hauteur et débit différents */
+function parler(t,k,apres){if(!window.speechSynthesis){apres&&apres();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.slice(0,400));u.lang="fr-FR";const v=speechSynthesis.getVoices().filter(x=>x.lang.startsWith("fr")&&x.localService);const a=agent(k),i=a.visage|0;if(v.length)u.voice=v[i%v.length];u.pitch=[.85,1.25,.95,1.1,1.35,.75,1.18][i%7];u.rate=1.03;u.onend=()=>apres&&apres();speechSynthesis.speak(u)}
+function ecouter(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){appel=false;return annoncer("La dictée n'est pas disponible dans ce navigateur.")}if(ecoute)return ecoute.stop();
+ ecoute=new R();ecoute.lang="fr-FR";let recu=false;ecoute.onresult=ev=>{recu=true;$("#texte").value=ev.results[0][0].transcript;envoyer()};
+ ecoute.onerror=e=>{appel=false;annoncer(e.error==="no-speech"?"Je n'ai rien entendu : appel terminé.":"Dictée impossible (micro refusé ou pas d'Internet).")};
+ ecoute.onend=()=>{ecoute=null;$("#micro").classList.remove("ecoute");if(!recu&&appel){appel=false;rendreTete()}};ecoute.start();$("#micro").classList.add("ecoute")}
+
+async function api(chemin,corps){const r=await fetch("/api/"+chemin,corps===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-WR":"1"},body:JSON.stringify(corps)});const j=await r.json();if(!r.ok)throw new Error(j.erreur||r.status);return j}
+async function agir(chemin,corps,ok){try{const j=await api(chemin,corps);if(ok)annoncer(ok);await charger();return j}catch(e){annoncer(e.message);return null}}
+async function charger(){
+ try{E=await api("etat")}catch(e){$("#etatGeneral").textContent="L'équipe ne répond pas : est-elle toujours lancée ?";return}
+ if(sel.type==="agent"&&sel.id!=="clipia"&&!E.agents[sel.id])sel={type:"agent",id:"clipia"};
+ if(E.manques.length===6&&!sessionStorage.getItem("installation")){sessionStorage.setItem("installation","1");location.href="/reglages";return}
+ const nouv=derniere===null?[]:E.taches.filter(t=>t.id>derniere&&["envoi","reponse","video","maquette","rebond"].includes(t.action));derniere=E.taches.length?E.taches[0].id:0;
+ if(nouv.length)annoncer(agent(nouv[0].agent).nom+" : "+nouv[0].detail);
+ rendre();
+}
+function rendre(){$("#scene").classList.toggle("on",sel.type==="agent"&&sel.id==="clipia");rendreListe();rendreTete();rendreFil();
+ const f=document.activeElement;if(!($("#panneau").contains(f)&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)))rendrePanneau();
+ const s=E.systeme;$("#etatGeneral").textContent=(E.arrete?"Tout est arrêté":E.occupe?"Cycle en cours…":"Équipe au travail")+" · Internet "+(s.internet?"oui":"non")+" · IA locale "+(s.ia?"oui":"non")+" · Gmail "+(s.gmail?"relié":"non relié");
+ const b=$("#bandeau");b.style.display=E.agents.paul.reglages.pause||E.manques.length?"block":"none";b.innerHTML=E.manques.length?'Installation à terminer : <a href="/reglages">ouvrir les réglages</a> (il manque '+esc(E.manques.join(", "))+').':"Envois suspendus : aucun mail ne part de cette équipe."+(s.gmail?"":' <a href="/reglages">Relier Gmail</a>');}
+function rendreListe(){
+ const base=["atlas","margaux","hugo","ines","leo","nina","paul","camille"];
+ const item=(k,a)=>{const m=a.messages[a.messages.length-1];return `<button class="item ${sel.type==="agent"&&sel.id===k?"on":""}" data-agent="${esc(k)}">${avatar(a)}<div><span class="n">${esc(a.nom)}</span><span class="s">${esc(m?m.texte:a.role)}</span></div><i class="point" style="background:${couleurEtat(a)}"></i></button>`};
+ const L=Object.entries(E.agents);
+ $("#liste").innerHTML=item("clipia",clipia())+`<div class="titre">L'équipe</div>${L.filter(([k])=>base.includes(k)).map(([k,a])=>item(k,a)).join("")}`+
+  (L.length>8?`<div class="titre">Agents de projet</div>${L.filter(([k])=>!base.includes(k)).map(([k,a])=>item(k,a)).join("")}`:"")+
+  `<div class="titre">Groupes</div>${E.groupes.map(g=>`<button class="item ${sel.type==="groupe"&&sel.id===g.id?"on":""}" data-groupe="${g.id|0}"><span class="av" style="display:grid;place-items:center">👥</span><div><span class="n">${esc(g.nom)}</span><span class="s">${g.membres.map(k=>esc(agent(k).nom)).join(", ")}</span></div></button>`).join("")||'<div class="petit" style="padding:4px 10px">Aucun groupe.</div>'}`;
+}
+function rendreTete(){
+ let h='<button class="b menu" data-menu aria-label="Liste des agents">☰</button>';
+ if(sel.type==="agent"){const a=agent(sel.id);h+=`${avatar(a)}<button class="nom" data-onglet="details">${esc(a.nom)}<small>${esc(a.role)} · ${E.arrete?"arrêté":a.reglages.actif?"au travail":"en pause"}</small></button>`}
+ else{const g=groupe();h+=`<div class="nom">${esc(g.nom)}<small>${g.membres.map(k=>esc(agent(k).nom)).join(", ")} · écris @nom ou @tous</small></div>`}
+ h+=`<span class="pousse"></span><button class="b ${appel?"plein":""}" data-appel>${appel?"■ Raccrocher":"📞 Appel vocal"}</button><button class="b" data-panneau>▤ Écran</button>`;
+ if($("#tete").dataset.h!==h){$("#tete").innerHTML=h;$("#tete").dataset.h=h}
+}
+function rendreFil(){
+ const fil=$("#fil"),enBas=fil.scrollTop+fil.clientHeight>=fil.scrollHeight-60,cle=sel.type+sel.id;let h="";
+ const msgs=sel.type==="agent"?agent(sel.id).messages:groupe().messages;
+ if(!msgs.length){if(sel.type==="agent"){const a=agent(sel.id);h=`<div class="accueil">${avatar(a)}<b>${esc(a.nom)}</b>${esc(a.role)}<p>${esc(a.mission)}</p><div class="idees">${(sel.id==="clipia"?["Fais le bilan","Qui faut-il relancer ?","Crée un projet pour la pizzeria Exemple","Que fait Léo ?"]:["Où en es-tu ?","Qu'est-ce qu'il reste à faire ?","Fais le bilan","Tous les jours à 9h, fais le bilan"]).map(t=>`<button class="b" data-idee="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>`}else h=`<div class="accueil"><b>${esc(groupe().nom)}</b>Écris à tout le groupe avec @tous, ou à une personne avec @son prénom.</div>`}
+ h+=msgs.map(m=>{if(m.de==="moi")return `<div class="msg moi"><div class="t">${esc(m.texte)}</div></div>`;const k=m.de==="agent"?sel.id:m.de,a=agent(k);return `<div class="msg">${avatar(a)}<div class="t">${sel.type==="groupe"?`<div class="q">${esc(a.nom)}</div>`:""}${esc(m.texte)}<div class="q">${dat(m.quand)}</div></div></div>`}).join("");
+ if(sel.type==="agent"){const t=agent(sel.id).taches.filter(x=>x.action!=="reglage").slice(0,3).reverse();if(t.length&&msgs.length)h+=`<div class="activite">${t.map(x=>`${dat(x.quand)} · ${esc(x.detail)}`).join("<br>")}</div>`}
+ h+=E.accords.filter(x=>sel.type==="agent"&&x.agent===sel.id).map(x=>`<div class="accord"><b>Accord demandé</b><div>${esc(x.texte)}</div><div class="l"><button class="b plein" data-accord="${x.id|0}" data-oui="1">Autoriser une fois</button><button class="b" data-accord="${x.id|0}" data-oui="0">Refuser</button></div></div>`).join("");
+ if(enCours)h+='<div class="activite">En train de répondre…</div>';
+ if(fil.dataset.h!==h){fil.innerHTML=h;fil.dataset.h=h;if(enBas||fil.dataset.cle!==cle)fil.scrollTop=1e6}fil.dataset.cle=cle;
+}
+function dernierResultat(k){   /* la dernière chose que cet agent a produite */
+ const a=agent(k),c=E.creations.find(c=>/.(png|html)$/.test(c.nom)&&a.taches.some(t=>t.detail.includes(c.nom)));
+ const p=E.prospects.find(p=>(k==="leo"&&p.maquette)||(k==="nina"&&p.video_hd));
+ if(p&&k==="nina")return {titre:"vidéo · "+p.nom,html:`<video controls src="${fic(p.video_hd)}"></video>`,lien:fic(p.video_hd)};
+ if(c)return {titre:c.nom,html:c.nom.endsWith(".png")?`<img src="${cre(c.nom)}" alt="">`:c.nom.endsWith(".html")?`<iframe sandbox="allow-scripts" src="${cre(c.nom)}" title="aperçu"></iframe>`:"",lien:cre(c.nom)};
+ if(p&&k==="leo")return {titre:"maquette · "+p.nom,html:`<iframe sandbox="allow-scripts" src="${fic(p.maquette)}" title="aperçu de la maquette"></iframe>`,lien:fic(p.maquette)};
+ return null}
+function rendrePanneau(){
+ const O=sel.type==="agent"&&sel.id!=="clipia"?[["ecran","Écran"],["taches","Tâches"],["routines","Routines"],["details","Détails"]]:[["ecran","Écran"]];
+ if(!O.some(o=>o[0]===onglet))onglet="ecran";
+ $("#onglets").innerHTML=O.map(([i,l])=>`<button class="${onglet===i?"on":""}" data-onglet="${i}">${l}</button>`).join("")+'<span class="pousse"></span><button data-fermer-panneau aria-label="Fermer">✕</button>';
+ let h="";
+ if(sel.type==="agent"&&sel.id==="clipia"){h=`<div class="boite"><b>L'équipe en direct</b><div class="console">${E.taches.slice(0,30).map(t=>`${dat(t.quand)}  ${esc(agent(t.agent).nom)} · ${esc(t.detail)}`).join("\n")||"Rien pour l'instant."}</div></div>`}
+ else if(sel.type==="groupe"){h=groupe().membres.map(k=>{const a=agent(k),t=a.taches[0];return `<div class="boite"><b>${esc(a.nom)}</b><div class="petit">${esc(a.etat)}</div><div class="petit">${t?dat(t.quand)+" · "+esc(t.detail):"Aucune action."}</div></div>`}).join("")}
+ else{const k=sel.id,a=agent(k);
+  if(onglet==="ecran"){const r=dernierResultat(k),enc=a.dossiers_en_attente[0]||(a.a_faire[0]&&a.a_faire[0].texte);
+   h=`<div class="boite"><b>${E.occupe?"Cycle en cours":enc?"Prochaine tâche":"En attente"}</b><div class="petit">${esc(enc||a.etat)}</div></div>`+
+   (r&&r.html?`<div class="ecran"><div class="barre"><i></i><i></i><i></i> ${esc(r.titre)}</div>${r.html}</div><p><a class="b" style="text-decoration:none" href="${esc(r.lien)}" target="_blank">Ouvrir en grand</a></p>`:"")+
+   `<div class="ecran"><div class="barre"><i></i><i></i><i></i> journal de ${esc(a.nom)}</div><div class="console">${a.taches.slice(0,25).map(t=>`${dat(t.quand)}  ${esc(t.detail)}`).join("\n")||"Rien pour l'instant."}</div></div><p class="petit">Cet écran montre le travail enregistré de l'agent et ses résultats. Il ne prend pas le contrôle du PC.</p><button class="b rouge" data-pause="${esc(k)}">${a.reglages.actif?"■ Mettre en pause":"▶ Remettre au travail"}</button>`}
+  else if(onglet==="taches"){const faites=a.taches.filter(t=>!["attente","erreur","mission_recue","cycle","arret","reglage",""].includes(t.action));
+   h=`<div class="boite"><b>À faire (${a.a_faire.length+a.dossiers_en_attente.length})</b><ul>${a.a_faire.map(m=>`<li>${esc(m.texte)} <button class="b" data-faite="${m.id|0}">✓</button></li>`).join("")}${a.dossiers_en_attente.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div><div class="boite"><b>Fait (${a.nb_faites|0})</b><ul>${faites.map(t=>`<li>${dat(t.quand)} · ${esc(t.detail)}</li>`).join("")}</ul></div><div class="boite"><label class="c">Nouvelle tâche<input id="mTexte" placeholder="Ex. : flyer pour Boulangerie Martin"></label><button class="b plein" data-mission="${esc(k)}">Ajouter</button> <button class="b" data-executer>Exécuter les créations</button></div>`}
+  else if(onglet==="routines"){h=E.routines.filter(r=>r.agent===k).map(r=>{const d=r.historique[r.historique.length-1];return `<div class="boite"><b>${esc(r.ordre)}</b><div class="petit">${r.minutes?"Toutes les "+(r.minutes|0)+" min":"Chaque jour à "+esc(r.heure)}${r.pause?" · en pause":""}${d?" · dernière : "+dat(d.quand)+(d.reussi?" réussie":" en échec"):""}</div><p><button class="b" data-routine="${r.id|0}" data-quoi="pause">${r.pause?"Reprendre":"Pause"}</button> <button class="b" data-routine="${r.id|0}" data-quoi="tester">Tester</button> <button class="b rouge" data-routine="${r.id|0}" data-quoi="supprimer">Supprimer</button></p></div>`}).join("")+
+   `<div class="boite"><b>Nouvelle routine</b><label class="c">Que doit faire ${esc(a.nom)} ?<input id="rOrdre" placeholder="Ex. : fais le bilan"></label><label class="c">Chaque jour à<input id="rHeure" type="time" value="09:00"></label><button class="b plein" data-creer-routine="${esc(k)}">Programmer</button><p class="petit">Tu peux aussi l'écrire : « toutes les 2 heures, … ». Les routines tournent tant que l'équipe est lancée, et ne peuvent pas activer les envois.</p></div>`}
+  else{h=`<div class="boite">${avatar(a)}<p>${esc(a.mission)}</p><label class="c">Nom<input id="cNom" value="${esc(a.nom)}"></label><label class="c">Couleur de l'avatar<input id="cCol" type="color" value="${esc(a.couleur)}"></label>`+
+   Object.entries(a.reglages).filter(([c])=>c!=="pause").map(([c,v])=>typeof v==="boolean"?`<label class="c"><span><input type="checkbox" data-k="${c}" ${v?"checked":""}> ${c==="actif"?"Au travail":c}</span></label>`:`<label class="c">${c.replaceAll("_"," ")}<input data-k="${c}" type="${typeof v==="number"?"number":"text"}" step="any" value="${esc(v)}"></label>`).join("")+`<button class="b plein" data-sauver="${esc(k)}">Enregistrer</button></div>`}}
+ const p=$("#panneau");if(p.dataset.h!==h){p.innerHTML=h;p.dataset.h=h}
+}
+async function envoyer(){
+ const t=$("#texte").value.trim();if(!t||enCours)return;$("#texte").value="";const cible={...sel};
+ const msgs=cible.type==="agent"?agent(cible.id).messages:groupe().messages,avant=msgs.length;msgs.push({de:"moi",texte:t});enCours=true;rendreFil();$("#fil").scrollTop=1e6;
+ const j=await agir(cible.type==="agent"?`agent/${cible.id}/message`:`groupe/${cible.id}/message`,{texte:t});enCours=false;if(E){rendre();$("#fil").scrollTop=1e6}
+ if(j&&appel){const apres=(cible.type==="agent"?agent(cible.id).messages:E.groupes.find(g=>g.id===cible.id).messages),r=apres[apres.length-1];
+  if(r&&r.de!=="moi")parler(r.texte,r.de==="agent"?cible.id:r.de,()=>{if(appel)ecouter()})}
+}
+function nouveau(){$("#dlg").innerHTML=`<b>Nouvel agent</b><label class="c">Nom<input id="aNom"></label><label class="c">Métier<input id="aRole"></label><label class="c">Mission<input id="aMis"></label><label class="c">Couleur<input id="aCol" type="color" value="#6366f1"></label><label class="c">Visage<select id="aVis">${[0,1,2,3,4,5,6].map(i=>`<option value="${i}">${i+1}</option>`).join("")}</select></label><button class="b plein" data-creer-agent>Créer l'agent</button><hr style="border-color:var(--trait);margin:16px 0"><b>Nouveau groupe</b> <span class="petit">(2 à 6 agents)</span><label class="c">Nom du groupe<input id="gNom"></label><div style="max-height:150px;overflow:auto">${Object.entries(E.agents).map(([k,a])=>`<label style="display:block"><input type="checkbox" data-membre="${esc(k)}"> ${esc(a.nom)} · ${esc(a.role)}</label>`).join("")}</div><p><button class="b plein" data-creer-groupe>Créer le groupe</button> <button class="b" data-fermer>Fermer</button></p>`;$("#dlg").showModal()}
+const val=s=>$(s).value;
+function choisir(type,id){sel={type,id};appel=false;window.speechSynthesis&&speechSynthesis.cancel();$("#gauche").classList.remove("ouverte");$("#panneau").dataset.h="";rendre();$("#texte").focus()}
+document.addEventListener("click",async e=>{
+ const x=e.target.closest("button");if(!x||!E)return;const d=x.dataset;
+ if(d.agent)choisir("agent",d.agent);else if(d.groupe)choisir("groupe",+d.groupe)
+ else if(x.hasAttribute("data-menu"))$("#gauche").classList.toggle("ouverte")
+ else if(d.onglet){onglet=d.onglet;$("#app").classList.remove("sans");rendrePanneau()}
+ else if(x.hasAttribute("data-panneau"))$("#app").classList.toggle("sans");else if(x.hasAttribute("data-fermer-panneau"))$("#app").classList.add("sans")
+ else if(x.hasAttribute("data-appel")){appel=!appel;rendreTete();if(appel)parler("Je t'écoute.",sel.type==="agent"?sel.id:"atlas",()=>{if(appel)ecouter()});else{speechSynthesis.cancel();ecoute&&ecoute.stop()}}
+ else if(x.id==="micro")ecouter();else if(x.id==="envoyer")envoyer()
+ else if(x.id==="quitter"){if(confirm("Quitter ? Les agents s'arrêteront jusqu'au prochain lancement.")){await api("quitter",{});document.body.innerHTML="<p style='padding:30px'>Logiciel fermé. Vous pouvez fermer cette fenêtre.</p>"}}
+ else if(x.id==="cycle")agir("cycle",{},"Cycle lancé.");else if(x.id==="stop")agir("arreter",{},"Tout est arrêté.");else if(x.id==="go")agir("reprendre",{},"L'équipe reprend.")
+ else if(d.idee){$("#texte").value=d.idee;envoyer()}
+ else if(d.accord){x.disabled=true;agir("accord",{id:+d.accord,oui:d.oui==="1"})}
+ else if(d.pause)agir(`agent/${d.pause}/config`,{reglages:{actif:!agent(d.pause).reglages.actif}})
+ else if(d.faite)agir("mission-faite",{id:+d.faite})
+ else if(d.mission)agir("mission",{agent:d.mission,texte:val("#mTexte")},"Tâche ajoutée.")
+ else if(x.hasAttribute("data-executer"))agir("executer",{},"Créations traitées.")
+ else if(d.routine){if(d.quoi!=="supprimer"||confirm("Supprimer cette routine ?"))agir(`routine/${d.routine}/${d.quoi}`,{})}
+ else if(d.creerRoutine)agir("routine",{agent:d.creerRoutine,ordre:val("#rOrdre"),heure:val("#rHeure")},"Routine programmée.")
+ else if(d.sauver){const r={};document.querySelectorAll("#panneau [data-k]").forEach(i=>r[i.dataset.k]=i.type==="checkbox"?i.checked:i.type==="number"?Number(i.value):i.value);agir(`agent/${d.sauver}/config`,{nom:val("#cNom"),couleur:val("#cCol"),reglages:r},"Enregistré.")}
+ else if(x.hasAttribute("data-nouveau"))nouveau();else if(x.hasAttribute("data-fermer"))$("#dlg").close()
+ else if(x.hasAttribute("data-creer-agent")){const j=await agir("nouvel-agent",{nom:val("#aNom"),role:val("#aRole"),mission:val("#aMis"),couleur:val("#aCol"),visage:+val("#aVis")});if(j){$("#dlg").close();choisir("agent",j.id)}}
+ else if(x.hasAttribute("data-creer-groupe")){const j=await agir("groupe",{nom:val("#gNom"),membres:[...document.querySelectorAll("[data-membre]:checked")].map(i=>i.dataset.membre)});if(j){$("#dlg").close();choisir("groupe",j.id)}}
+});
+$("#texte").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();envoyer()}});
+if(window.innerWidth<=1180)$("#app").classList.add("sans");
+/* Clipia en 3D : une sphère de points et trois anneaux, qui s'animent davantage quand elle parle ou écoute. Sans bibliothèque ni Internet. */
+(()=>{const cv=$("#sphere"),c=cv.getContext("2d"),pts=[],N=760;for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.399963;pts.push([Math.cos(a)*r,y,Math.sin(a)*r])}
+ const calme=matchMedia("(prefers-reduced-motion: reduce)").matches;let t=0,force=0;
+ function image(){const actif=(window.speechSynthesis&&speechSynthesis.speaking)||ecoute||enCours;force+=((actif?1:0)-force)*.12;t+=.011+.025*force;
+  if($("#scene").classList.contains("on")&&!document.hidden){c.clearRect(0,0,380,380);const projeter=(x,y,z)=>{const X=x*Math.cos(t)+z*Math.sin(t),Z=z*Math.cos(t)-x*Math.sin(t),Y=y*Math.cos(.35)-Z*Math.sin(.35),W=Z*Math.cos(.35)+y*Math.sin(.35),k=3.2/(3.2-W);return[190+X*132*k,190+Y*132*k,(W+1.4)/2.8,k]};
+   const halo=c.createRadialGradient(190,190,10,190,190,185);halo.addColorStop(0,`rgba(139,92,246,${.38+.25*force})`);halo.addColorStop(1,"rgba(34,211,238,0)");c.fillStyle=halo;c.fillRect(0,0,380,380);
+   for(const[x,y,z]of pts){const onde=1+force*.13*Math.sin(9*y+t*14)+.025*Math.sin(5*x+t*3),[px,py,f,k]=projeter(x*onde,y*onde,z*onde);c.fillStyle=`hsla(${250-y*55},95%,${55+f*28}%,${.15+f*.85})`;c.beginPath();c.arc(px,py,(.8+f*1.5)*k*.9,0,6.29);c.fill()}
+   [[1.28,0],[1.4,2.1],[1.18,4.2]].forEach(([r,d],n)=>{c.beginPath();for(let i=0;i<=90;i++){const a=i/90*6.2832,inc=.5+n*.55,[px,py]=projeter(r*Math.cos(a),r*Math.sin(a)*Math.sin(inc+d),r*Math.sin(a)*Math.cos(inc+d));i?c.lineTo(px,py):c.moveTo(px,py)}c.strokeStyle=["rgba(34,211,238,.45)","rgba(167,139,250,.4)","rgba(96,165,250,.35)"][n];c.lineWidth=1.6;c.stroke()})}
+  if(!calme)setTimeout(()=>requestAnimationFrame(image),40)}image()})();
+charger();setInterval(()=>{if(!document.hidden&&!enCours)charger()},5000);
+</script></body></html>

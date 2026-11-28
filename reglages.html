@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Réglages · Web Rénov Équipe</title>
+<style>
+:root{--carte:#161618;--carte2:#212124;--trait:#27272a;--txt:#f4f4f5;--mute:#8e8e96;--ok:#34d399;--att:#fbbf24;--non:#f87171}
+*{box-sizing:border-box}body{margin:0;background:#000;color:var(--txt);font:14.5px/1.55 "Segoe UI",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--txt)}
+main{max-width:820px;margin:auto;padding:18px 18px 70px}header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 4px}
+.b{background:none;border:1px solid var(--trait);border-radius:99px;padding:8px 14px;text-decoration:none;display:inline-block}.b.plein{background:var(--txt);color:#000;border-color:var(--txt);font-weight:600}.b.rouge{color:var(--non);border-color:#7f1d1d}
+.boite{background:var(--carte);border:1px solid var(--trait);border-radius:16px;padding:16px;margin-top:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 14px}label{display:grid;gap:3px;font-size:12.5px;color:var(--mute);margin-top:10px}
+input,textarea{background:#050506;border:1px solid var(--trait);border-radius:10px;padding:9px 11px;width:100%;min-width:0;color:var(--txt)}
+.l{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.petit{font-size:12.5px;color:var(--mute)}.avis{border:1px solid var(--att);border-radius:12px;padding:10px 14px;margin-top:14px}.ok{color:var(--ok)}.non{color:var(--non)}
+</style></head><body><main>
+<header><a class="b" href="/">← Les agents</a><h1>Réglages</h1></header>
+<div id="avis"></div>
+<form id="f" autocomplete="off">
+<section class="boite"><h2>1. Votre agence</h2><p class="petit">Ces informations apparaissent dans les mails, les maquettes et les vidéos de vos agents.</p><div class="g" id="identite"></div></section>
+<section class="boite"><h2>2. Votre compte Gmail</h2>
+<p class="petit">1) Sur votre compte Google : Sécurité → activez la « Validation en deux étapes ». 2) Cherchez « Mots de passe des applications », créez-en un (nom : Web Rénov). 3) Collez ici les 16 lettres. Ce n'est pas votre mot de passe habituel, et vous pouvez le supprimer chez Google à tout moment.</p>
+<label>Mot de passe d'application (16 lettres)<input type="password" id="mdp" autocomplete="new-password"></label><p id="etatGmail"></p>
+<div class="l"><button type="button" class="b plein" data-tester>Enregistrer et tester la connexion</button><button type="button" class="b rouge" data-oublier>Retirer ce compte</button></div><p id="resultat" role="status"></p></section>
+<section class="boite"><h2>3. Recherche de clients</h2><div id="recherche"></div></section>
+<section class="boite"><h2>4. Votre abonnement : 30 jours gratuits, puis à partir de 9,90 € par mois</h2><div class="g" id="formules"></div><p class="petit" id="noteFormule"></p>
+<p class="petit">Gmail limite lui-même les comptes gratuits à environ 500 messages par jour : « illimité » s'arrête à 400. Beaucoup de messages semblables peuvent être classés en indésirables ou faire bloquer le compte ; augmentez progressivement.</p></section>
+<section class="boite"><h2>Horaires d'envoi</h2><p class="petit">Vous pouvez ralentir (moins d'envois, plus d'écart), jamais dépasser la formule. Les envois restent suspendus tant que vous ne les activez pas chez l'agent Expéditeur.</p><div class="g" id="regles"></div></section>
+<section class="boite" id="cerveau"><h2>5. Le cerveau de Clipia et la voix (gratuit)</h2><p class="petit">Choisissez comment Clipia et les agents réfléchissent. Sans modèle, ils comprennent les ordres courants.</p><p id="iaActif"></p>
+<h3>Sur mon ordinateur (fonctionne sans Internet)</h3><p class="petit">Installez Ollama, gratuit : <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a>, puis téléchargez un modèle ci-dessous.</p><div id="modeles"></div><p id="avance" class="petit" role="status"></p>
+<h3>En ligne, avec ma propre clé</h3><p class="petit">Par exemple Groq, qui propose une offre gratuite avec des limites : créez vous-même votre compte et votre clé. Vos messages sont alors envoyés à ce service.</p>
+<div class="g"><label>Adresse du service<input id="iaAdresse"></label><label>Nom du modèle<input id="iaModele"></label><label>Votre clé<input type="password" id="iaCle" autocomplete="new-password" placeholder="saisie par vous"></label></div>
+<div class="l"><button type="button" class="b" data-enligne>Utiliser ce service</button><button type="button" class="b" data-aucun>Aucun modèle</button></div>
+<div class="l"><button type="button" class="b plein" data-tester-ia>Tester Clipia</button><button type="button" class="b" data-voix>🔊 Tester la voix</button><button type="button" class="b" data-micro>🎤 Tester le micro</button></div><p id="resultatIa" role="status"></p>
+<p class="petit">La voix qui parle utilise les voix de votre ordinateur et marche sans Internet. La dictée au micro passe par le navigateur (Edge ou Chrome) et demande Internet ; autorisez le micro quand il le demande.</p></section>
+<section class="boite" id="outils"><h2>6. Boîte à outils libre, à installer au choix</h2><p class="petit">Tout fonctionne sur votre ordinateur. Choisissez ce que vous voulez installer : une fenêtre s'ouvre et vous validez vous-même. Une fois FFmpeg installé, les agents montent seuls des clips (écrivez « crée un clip pour … »). Les modèles de création par IA demandent une carte graphique ; ils s'installent depuis leur site officiel et les agents ne les pilotent pas encore. Vérifiez la licence avant tout usage commercial.</p><div id="listeOutils"></div><p id="resultatOutils" role="status"></p></section>
+<div class="l"><button type="submit" class="b plein">Enregistrer les réglages</button><a class="b" href="/gestion">Paiements : Stripe, PayPal…</a></div>
+<p class="petit" id="dossier"></p>
+</form></main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const LIB={identite:{nom:"Votre nom (signature)",marque:"Nom de l'agence",adresse:"Adresse (ex. 1 rue Exemple, 75000 Paris)",telephone:"Téléphone",email:"Adresse Gmail",offre:"Votre tarif (la phrase écrite dans les mails)"},
+ recherche:{metiers:"Métiers recherchés (séparés par des virgules)",villes:"Communes (séparées par des virgules)"},
+ regles:{max_par_jour:"Envois par jour (vide = maximum de la formule)",ecart_minutes:"Minutes entre deux envois (vide = minimum)",heure_debut:"Début (HH:MM)",heure_fin:"Fin (HH:MM)",jours:"Jours (lun,mar,mer,jeu,ven,sam,dim)"}};
+async function api(chemin,corps){const r=await fetch("/api/"+chemin,corps===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-WR":"1"},body:JSON.stringify(corps)});const j=await r.json();if(!r.ok)throw new Error(j.erreur||r.status);return j}
+function dire(t,bon){const p=$("#resultat");p.textContent=t;p.className=bon?"ok":"non"}
+let choix="standard";
+function dessinerFormules(f){choix=f.active;$("#formules").replaceChildren(...f.liste.map(x=>{const b=document.createElement("button");b.type="button";const ouverte=x.cle==="standard"||f.proprietaire;b.className="b"+(x.cle===f.active?" plein":"");b.disabled=!ouverte;b.style.cssText="border-radius:14px;margin-top:10px;text-align:left;"+(ouverte?"":"opacity:.65;cursor:default");
+ b.innerHTML="";const t=document.createElement("strong");t.textContent=x.nom;const p=document.createElement("div");p.textContent=x.prix+(ouverte?"":" · paiement bientôt disponible");b.append(t,p);b.onclick=()=>{choix=x.cle;f.active=x.cle;dessinerFormules(f);dire("Cliquez sur « Enregistrer les réglages » pour appliquer la formule.",true)};return b}));
+ $("#noteFormule").textContent=(f.proprietaire?"Compte propriétaire : sans limite de durée. ":f.essai_restant?"Gratuit pendant "+f.duree_essai+" jours à l'installation : il reste "+f.essai_restant+" jour(s). Ensuite, à partir de 9,90 € par mois. ":"Les 30 jours gratuits sont terminés : les envois sont arrêtés jusqu'à l'abonnement. ")+"Aujourd'hui : "+f.par_jour+" envois au plus par jour, "+f.ecart+" minutes au moins entre deux envois."}
+function etat(v){dessinerFormules(v.formules);$("#etatGmail").innerHTML=v.gmail_enregistre?'<span class="ok">Un mot de passe d\'application est enregistré (laissez vide pour le garder).</span>':'<span class="petit">Aucun compte relié.</span>';
+ const a=$("#avis");a.textContent="";a.className="";if(v.manques.length){a.className="avis";a.textContent="Pour terminer l'installation, indiquez : "+v.manques.join(", ")+"."}
+ $("#dossier").textContent="Vos données sont dans : "+v.dossier}
+async function charger(){const v=await api("reglages");for(const[s,champs]of Object.entries(LIB)){const z=$("#"+s);z.replaceChildren(...Object.entries(champs).map(([k,t])=>{const l=document.createElement("label");l.textContent=t;const i=document.createElement("input");i.dataset.s=s;i.dataset.k=k;i.value=v.valeurs[s][k]||"";l.append(i);return l}))}etat(v)}
+function saisie(){const d={mot_de_passe_application:$("#mdp").value,formule:{niveau:choix}};document.querySelectorAll("[data-s]").forEach(i=>(d[i.dataset.s]??={})[i.dataset.k]=i.value);return d}
+async function enregistrer(){await api("reglages/enregistrer",saisie());$("#mdp").value="";etat(await api("reglages"))}
+$("#f").addEventListener("submit",async e=>{e.preventDefault();try{await enregistrer();dire("Réglages enregistrés sur cet ordinateur.",true);scrollTo({top:0,behavior:"smooth"})}catch(x){dire(x.message,false);$("#resultat").scrollIntoView()}});
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ try{if(b.hasAttribute("data-tester")){await enregistrer();dire("Test en cours…",true);const j=await api("reglages/tester",{});dire(j.message,j.ok)}
+ else if(b.hasAttribute("data-oublier")){if(confirm("Retirer le compte Gmail de ce logiciel ?")){await api("reglages/oublier",{});etat(await api("reglages"));dire("Compte retiré.",true)}}}catch(x){dire(x.message,false)}});
+let minuterie;
+function parler(t){if(!window.speechSynthesis)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";const v=speechSynthesis.getVoices().find(x=>x.lang.startsWith("fr"));if(v)u.voice=v;speechSynthesis.speak(u);return true}
+function direIa(t,bon){const p=$("#resultatIa");p.textContent=t;p.className=bon?"ok":"non"}
+async function chargerIa(remplir){const v=await api("ia");
+ $("#iaActif").innerHTML="";const e=document.createElement("span");e.className=v.actif?"ok":"petit";e.textContent=v.actif?"Modèle actif : "+v.actif.modele+(v.actif.local?" (sur cet ordinateur)":" (en ligne)"):"Aucun modèle actif : ordres courants seulement.";$("#iaActif").append(e);
+ if(remplir){$("#iaAdresse").value=v.mode==="enligne"?v.adresse:v.en_ligne.adresse;$("#iaModele").value=v.mode==="enligne"?v.modele:v.en_ligne.modele}
+ const liste=[...v.proposes,...v.installes.filter(n=>!v.proposes.some(p=>p.nom===n)).map(n=>({nom:n,taille:"",usage:"déjà sur votre ordinateur"}))];
+ $("#modeles").replaceChildren(...liste.map(m=>{const l=document.createElement("div");l.className="l";l.style.alignItems="center";const t=document.createElement("span");t.style.flex="1";t.textContent=m.nom+(m.taille?" · "+m.taille:"")+" · "+m.usage;const b=document.createElement("button");b.type="button";b.className="b";const la=v.installes.includes(m.nom);
+  b.textContent=la?(v.mode==="local"&&v.modele===m.nom?"✓ choisi":"Choisir"):"Télécharger";b.disabled=!v.ollama;b.dataset[la?"choisirModele":"telechargerModele"]=m.nom;l.append(t,b);return l}));
+ const d=v.telechargement;$("#avance").textContent=!v.ollama?"Ollama n'est pas détecté sur cet ordinateur.":d.etat?"Téléchargement de "+d.modele+" : "+d.etat+(d.etat==="en cours"?" ("+d.pourcent+" %)":""):"";
+ clearTimeout(minuterie);if(d.etat==="en cours")minuterie=setTimeout(()=>chargerIa(false),2000)}
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ try{if(d.choisirModele){await api("ia/choisir",{mode:"local",modele:d.choisirModele});direIa("Modèle choisi. Cliquez sur « Tester Clipia ».",true);chargerIa(false)}
+ else if(d.telechargerModele){if(confirm("Télécharger "+d.telechargerModele+" ? Il occupera de la place sur votre disque.")){await api("ia/telecharger",{modele:d.telechargerModele});chargerIa(false)}}
+ else if(b.hasAttribute("data-enligne")){await api("ia/choisir",{mode:"enligne",adresse:$("#iaAdresse").value,modele:$("#iaModele").value,cle:$("#iaCle").value});$("#iaCle").value="";direIa("Service enregistré. Cliquez sur « Tester Clipia ».",true);chargerIa(false)}
+ else if(b.hasAttribute("data-aucun")){await api("ia/choisir",{mode:"aucun"});direIa("Aucun modèle.",true);chargerIa(false)}
+ else if(b.hasAttribute("data-tester-ia")){direIa("Clipia réfléchit… la première réponse peut prendre une à deux minutes sur un petit ordinateur.",true);const j=await api("ia/tester",{});direIa(j.message,j.ok);if(j.ok)parler(j.message)}
+ else if(b.hasAttribute("data-voix"))direIa(parler("Bonjour, je suis Clipia. Rejoignez-nous pour l'avenir.")?"Vous devez m'entendre.":"La synthèse vocale n'est pas disponible dans ce navigateur.",true)
+ else if(b.hasAttribute("data-micro")){const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return direIa("La dictée n'est pas disponible dans ce navigateur : utilisez Edge ou Chrome.",false);const r=new S();r.lang="fr-FR";r.onresult=x=>direIa("J'ai entendu : « "+x.results[0][0].transcript+" »",true);r.onerror=x=>direIa("Micro : "+x.error+" (autorisation refusée ou pas d'Internet)",false);r.start();direIa("Parlez maintenant…",true)}
+ }catch(x){direIa(x.message,false)}});
+async function chargerOutils(){const L=await api("outils"),z=$("#listeOutils");z.replaceChildren();let famille="";
+ for(const o of [...L].sort((a,b)=>a.famille.localeCompare(b.famille))){if(o.famille!==famille){famille=o.famille;const h=document.createElement("h3");h.textContent=famille;z.append(h)}
+  const l=document.createElement("div");l.className="l";l.style.cssText="align-items:center;border-bottom:1px solid var(--trait);padding-bottom:8px";const t=document.createElement("div");t.style.cssText="flex:1;min-width:230px";const n=document.createElement("strong");n.textContent=o.nom;const d=document.createElement("div");d.className="petit";d.textContent=o.usage+" · "+o.licence+" · "+o.taille+" · "+o.materiel;t.append(n,d);l.append(t);
+  if(o.installe){const s=document.createElement("span");s.className="ok";s.textContent="✓ installé";l.append(s)}else{if(o.commande){const b=document.createElement("button");b.type="button";b.className="b";b.textContent="Installer";b.dataset.outil=o.id;l.append(b)}const a=document.createElement("a");a.className="b";a.href=o.site;a.target="_blank";a.rel="noopener";a.textContent="Site officiel";l.append(a)}z.append(l)}}
+document.addEventListener("click",async e=>{const b=e.target.closest("button[data-outil]");if(!b)return;if(!confirm("Installer cet outil sur votre ordinateur ?"))return;try{const j=await api("outils/installer",{id:b.dataset.outil});$("#resultatOutils").textContent=j.message}catch(x){$("#resultatOutils").textContent=x.message}});
+chargerOutils().catch(()=>{});
+chargerIa(true).catch(()=>{});
+charger().catch(()=>dire("L'équipe ne répond pas : lancez le logiciel puis rechargez cette page.",false));
+</script></body></html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projets et comptabilité · Web Rénov Équipe</title>
+<style>
+:root{--fond:#000;--col:#0c0c0d;--carte:#161618;--carte2:#212124;--trait:#27272a;--txt:#f4f4f5;--mute:#8e8e96;--ok:#34d399;--att:#fbbf24;--non:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--txt);font:14.5px/1.55 "Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}a{color:var(--txt)}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--trait);position:sticky;top:0;background:#000;z-index:3}header b{font-size:17px}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button{padding:7px 13px;border-radius:99px;color:var(--mute)}nav button.on{background:var(--carte2);color:var(--txt)}
+main{max-width:1240px;margin:auto;padding:18px 20px 70px}
+.b{border:1px solid var(--trait);border-radius:99px;padding:7px 13px;font-size:13px;text-decoration:none;display:inline-block}.b:hover{background:var(--carte2)}.b.plein{background:var(--txt);color:#000;border-color:var(--txt);font-weight:600}.b.rouge{color:var(--non);border-color:#7f1d1d}
+.boite{background:var(--carte);border:1px solid var(--trait);border-radius:16px;padding:16px;margin-bottom:14px;min-width:0;overflow-wrap:anywhere}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}.chiffres .boite{margin:0}.chiffres strong{display:block;font-size:23px}
+label.c{display:grid;gap:3px;font-size:12px;color:var(--mute);margin-bottom:9px}
+input,select,textarea{background:#050506;border:1px solid var(--trait);border-radius:10px;padding:8px 10px;width:100%;min-width:0}input[type=checkbox]{width:auto;margin-right:6px}input[type=color]{height:36px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 12px}
+.l{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--trait);vertical-align:top}th{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;border:1px solid var(--trait);border-radius:99px;padding:1px 9px;font-size:12px}.tag.ok{color:var(--ok);border-color:#065f46}.tag.att{color:var(--att);border-color:#78350f}.tag.non{color:var(--non);border-color:#7f1d1d}
+.barres{display:flex;align-items:flex-end;gap:8px;height:150px}.barres div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;font-size:11px;color:var(--mute)}.barres i{display:block;width:100%;max-width:44px;background:#e4e4e7;border-radius:5px 5px 0 0}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin:22px 0 10px}.petit{font-size:12.5px;color:var(--mute)}.vide{color:var(--mute);padding:14px;text-align:center}
+.avis{border:1px solid var(--att);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.ligne{display:grid;grid-template-columns:minmax(0,1fr) 70px 110px 34px;gap:6px;margin-bottom:6px}
+details summary{cursor:pointer;font-weight:600}
+#annonce{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(640px,92vw);background:#fff;color:#000;border-radius:14px;padding:10px 16px;display:none;z-index:9}
+</style></head><body>
+<header><a class="b" href="/">← Les agents</a><b>Projets et comptabilité</b><nav id="onglets"></nav></header>
+<main id="vue"></main><div id="annonce" role="status"></div>
+<script>
+"use strict";
+let G=null,onglet=location.hash==="#nouveau"?"projets":"projets",lignes=[{desc:"",qte:1,pu:""}],minuteur,brouillon={};
+const $=s=>document.querySelector(s),tous=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=(c,d)=>{try{return new Intl.NumberFormat("fr-FR",{style:"currency",currency:d||"EUR"}).format((c||0)/100)}catch(e){return ((c||0)/100)+" "+d}};
+const fr=d=>d?String(d).slice(0,10).split("-").reverse().join("/"):"—";
+const LIB={brouillon:"Brouillon",envoye:"Envoyé",accepte:"Accepté",refuse:"Refusé",envoyee:"Envoyée",payee:"Payée",annulee:"Annulée"};
+function annoncer(t){const a=$("#annonce");a.textContent=t;a.style.display="block";clearTimeout(minuteur);minuteur=setTimeout(()=>a.style.display="none",9000)}
+async function api(chemin,corps){const r=await fetch("/api/"+chemin,corps===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-WR":"1"},body:JSON.stringify(corps)});const j=await r.json();if(!r.ok)throw new Error(j.erreur||r.status);return j}
+async function agir(quoi,corps,ok){try{const j=await api("compta/"+quoi,corps);if(ok)annoncer(typeof ok==="function"?ok(j):ok);await charger();return j}catch(e){annoncer(e.message);return null}}
+async function charger(){try{G=await api("gestion");rendre()}catch(e){$("#vue").innerHTML=`<div class="vide">L'équipe ne répond pas : est-elle toujours lancée ?</div>`}}
+const table=(t,l,vide)=>l.length?`<div class="scroll"><table><tr>${t.map(x=>`<th>${x}</th>`).join("")}</tr>${l.join("")}</table></div>`:`<div class="vide">${vide}</div>`;
+const tag=s=>`<span class="tag ${["payee","accepte","reussi","terminé"].includes(s)?"ok":["refuse","annulee","rembourse"].includes(s)?"non":"att"}">${esc(LIB[s]||(s==="reussi"?"reçu":s==="rembourse"?"remboursé":s))}</span>`;
+const champ=(id,t,v="",type="text",plus="")=>`<label class="c">${t}<input id="${id}" type="${type}" value="${esc(v)}" ${plus}></label>`;
+const CLIENT=[["nom","Entreprise"],["contact","Personne à contacter"],["email","E-mail"],["telephone","Téléphone"],["adresse","Adresse"],["siret","SIRET"]];
+
+const VUES={
+projets(){const P=G.projets;return `<div class="boite" id="nouveau"><b>Nouveau projet</b><div class="g">${champ("pNom","Nom du projet *")}<label class="c">Secteur<select id="pSec"><option value="">Deviner d'après le nom</option>${G.secteurs.map(s=>`<option>${esc(s)}</option>`).join("")}</select></label>${champ("pBudget","Budget prévu (facultatif)")}</div>
+ <label><input type="checkbox" id="pInfos">Ajouter les informations de l'entreprise (facultatif)</label><div class="g" id="pClient" hidden>${CLIENT.map(([k,t])=>champ("pc_"+k,t)).join("")}</div>
+ <label class="c">Notes<textarea id="pNotes" rows="2"></textarea></label><p><label><input type="checkbox" id="pAgents" checked>Ajouter les agents conseillés et leurs tâches</label></p><button class="b plein" data-creer-projet>Lancer le projet</button></div>
+ <div class="l" style="justify-content:space-between"><h2>Tous les projets lancés (${P.length})</h2><a class="b" href="/export?quoi=projets">Sauvegarder l'historique (fichier)</a></div>
+ <p class="petit">Chaque projet est enregistré sur ce PC. Rien n'est effacé : un projet fini se range en « archivé ».</p>
+ ${P.map(p=>`<details class="boite" data-id="p${p.id|0}"><summary>${esc(p.nom)} ${tag(p.etat)} <span class="petit">${esc(p.secteur)} · lancé le ${fr(p.cree)} · ${p.faites|0} tâche(s) faite(s), ${p.a_faire|0} à faire${p.client.nom?" · "+esc(p.client.nom):""}</span></summary>
+  <div class="g" style="margin-top:10px">${champ("n"+p.id,"Nom",p.nom)}<label class="c">État<select id="e${p.id}">${["en cours","en pause","terminé","archivé"].map(x=>`<option ${p.etat===x?"selected":""}>${x}</option>`).join("")}</select></label>${champ("b"+p.id,"Budget",p.budget||"")}</div>
+  <div class="g">${CLIENT.map(([k,t])=>champ(`c${p.id}_${k}`,t+" (facultatif)",p.client[k])).join("")}</div><label class="c">Notes<textarea id="no${p.id}" rows="2">${esc(p.notes||"")}</textarea></label>
+  <div class="l"><button class="b plein" data-maj-projet="${p.id|0}">Enregistrer</button><button class="b" data-doc-projet="${p.id|0}">Créer un devis pour ce projet</button></div>
+  ${G.documents.filter(d=>d.projet===p.id).map(d=>`<div class="petit">${esc(d.numero)} · ${eur(d.total)} · ${esc(LIB[d.statut])}</div>`).join("")}</details>`).join("")||'<div class="vide">Aucun projet lancé pour l\'instant.</div>'}`},
+documents(){const e=G.entreprise;return `<div class="boite"><b>Nouveau devis ou facture</b><div class="g"><label class="c">Type<select id="dType"><option value="devis">Devis</option><option value="facture">Facture</option></select></label><label class="c">Projet (facultatif)<select id="dProjet"><option value="">—</option>${G.projets.map(p=>`<option value="${p.id|0}" ${brouillon.projet===p.id?"selected":""}>${esc(p.nom)}</option>`).join("")}</select></label></div>
+ <div class="g">${[["nom","Client *"],["email","E-mail du client"],["adresse","Adresse"],["telephone","Téléphone"],["siret","SIRET du client"]].map(([k,t])=>champ("dc_"+k,t,(brouillon.client||{})[k]||"")).join("")}</div>
+ <div class="petit">Lignes : désignation, quantité, prix unitaire en €</div><div id="lignes">${lignes.map((l,i)=>`<div class="ligne"><input data-i="${i}" data-c="desc" value="${esc(l.desc)}" placeholder="Désignation"><input data-i="${i}" data-c="qte" value="${esc(l.qte)}" inputmode="decimal"><input data-i="${i}" data-c="pu" value="${esc(l.pu)}" placeholder="Prix" inputmode="decimal"><button class="b" data-retirer-ligne="${i}" aria-label="Retirer la ligne">×</button></div>`).join("")}</div><p><button class="b" data-ajouter-ligne>+ Ligne</button></p>
+ <label><input type="checkbox" id="dEntreprise" ${e.par_defaut?"checked":""}>Mettre les informations de mon entreprise sur le document</label><label class="c">Note<input id="dNotes"></label><button class="b plein" data-creer-doc>Créer</button></div>
+ ${!e.siret?'<div class="avis">Ton SIRET n\'est pas renseigné (onglet « Mon entreprise »). Il est obligatoire sur une facture.</div>':""}
+ <div class="l" style="justify-content:space-between"><h2>Documents (${G.documents.length})</h2><a class="b" href="/export?quoi=factures">Exporter les factures (tableur)</a></div>
+ ${table(["Numéro","Client","Total","Réglé","État",""],G.documents.map(d=>`<tr><td><b>${esc(d.numero)}</b><br><span class="petit">${fr(d.date)}${d.devis?" · de "+esc(d.devis):""}</span></td><td>${esc(d.client.nom)}</td><td class="n">${eur(d.total)}</td><td class="n">${d.type==="facture"?eur(d.regle):"—"}</td><td>${tag(d.statut)}</td>
+  <td><div class="l"><a class="b" href="/document?id=${d.id|0}" target="_blank">Ouvrir / PDF</a><select data-statut="${d.id|0}" style="width:auto" aria-label="Changer l'état">${(d.type==="devis"?["brouillon","envoye","accepte","refuse"]:["brouillon","envoyee","payee","annulee"]).map(s=>`<option value="${s}" ${d.statut===s?"selected":""}>${LIB[s]}</option>`).join("")}</select>
+  ${d.type==="devis"?`<button class="b" data-action="en-facture" data-doc="${d.id|0}">→ Facture</button>`:""}${d.type==="devis"&&d.statut==="brouillon"?`<button class="b rouge" data-action="supprimer" data-doc="${d.id|0}">Supprimer</button>`:""}<button class="b" data-action="entreprise" data-doc="${d.id|0}">${d.avec_entreprise?"Retirer mes infos":"Ajouter mes infos"}</button></div></td></tr>`),"Aucun document.")}`},
+paiements(){const F=G.documents.filter(d=>d.type==="facture"&&d.statut!=="annulee");return `<div class="deux"><div class="boite"><b>Récupérer les paiements</b><p class="petit">Stripe et PayPal : en lecture seule, avec tes clés (onglet « Connexions »).</p><button class="b plein" data-synchroniser>Synchroniser maintenant</button>
+  <p class="petit" style="margin-top:14px">Toute autre plateforme ou ta banque (Revolut, SumUp…) : importe son fichier CSV.</p>${champ("iSource","Nom de la plateforme","","text",'placeholder="Revolut, SumUp, banque…"')}<input type="file" id="iFichier" accept=".csv,text/csv" aria-label="Fichier CSV"></div>
+ <div class="boite"><b>Ajouter un paiement à la main</b><div class="g">${champ("mJour","Date",new Date().toISOString().slice(0,10),"date")}${champ("mMontant","Montant en € *","","text",'inputmode="decimal"')}${champ("mClient","Client")}${champ("mEmail","E-mail")}${champ("mSource","Moyen","","text",'placeholder="virement, chèque, espèces…"')}${champ("mLibelle","Libellé (ou n° de facture)")}</div><button class="b plein" data-paiement>Enregistrer</button></div></div>
+ <div class="l" style="justify-content:space-between"><h2>Journal des paiements (${G.paiements.length})</h2><a class="b" href="/export?quoi=paiements">Exporter pour le comptable (tableur)</a></div>
+ ${table(["Date","Client","Montant","Source","Libellé","État","Facture rattachée"],G.paiements.map(p=>`<tr><td>${fr(p.jour)}</td><td>${esc(p.client||"—")}<br><span class="petit">${esc(p.email)}</span></td><td class="n"><b>${eur(p.montant,p.devise)}</b></td><td>${esc(p.source)}</td><td>${esc(p.libelle)}</td><td>${tag(p.statut)}</td><td><select data-lier="${p.id|0}" aria-label="Facture rattachée"><option value="">— non rattaché —</option>${F.map(d=>`<option value="${d.id|0}" ${p.document===d.id?"selected":""}>${esc(d.numero)} · ${esc(d.client.nom)} · ${eur(d.total)}</option>`).join("")}</select></td></tr>`),"Aucun paiement enregistré.")}
+ <p class="petit">Un paiement se rattache tout seul quand il cite le numéro de facture, ou quand le montant et l'adresse e-mail correspondent. Jamais sur le montant seul.</p>`},
+analyse(){const a=G.analyse,m=a.mails,max=Math.max(1,...a.mois.map(x=>x[1]));return `<div class="chiffres">${[["Encaissé au total",eur(a.encaisse)],["Encaissé ce mois-ci",eur(a.encaisse_mois)],["Facturé",eur(a.facture)],["Reste à encaisser",eur(a.reste)],["Devis acceptés",`${a.devis.acceptes} / ${a.devis.envoyes}`],["Paiements à rattacher",a.non_rattaches]].map(([t,v])=>`<div class="boite"><strong>${esc(v)}</strong><span class="petit">${t}</span></div>`).join("")}</div>
+ ${a.autres_devises?`<div class="avis">${a.autres_devises|0} paiement(s) dans une autre devise que l'euro ne sont pas additionnés.</div>`:""}
+ <div class="deux"><div class="boite"><b>Encaissements par mois</b>${a.mois.length?`<div class="barres">${a.mois.map(([k,v])=>`<div><span>${eur(v)}</span><i style="height:${v/max*100}px"></i><span>${k.slice(5)}/${k.slice(2,4)}</span></div>`).join("")}</div>`:'<div class="vide">Pas encore de paiement.</div>'}</div>
+ <div class="boite"><b>Par plateforme</b>${table(["Source","Encaissé"],a.sources.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${eur(v)}</td></tr>`),"—")}</div></div>
+ <div class="boite"><b>Des mails aux paiements</b>${table(["Mails envoyés","Ouverts","Réponses","Intéressés","STOP","Non distribués","Ont payé"],[`<tr><td>${m.envoyes|0}</td><td>non mesuré</td><td>${m.reponses|0}</td><td>${m.interesses|0}</td><td>${m.stop|0}</td><td>${m.rebonds|0}</td><td>${m.payeurs|0}</td></tr>`],"")}<p class="petit">Chiffres de cette équipe seulement. Les ouvertures ne sont pas mesurées : il faudrait un mouchard dans les mails et un serveur en ligne.</p></div>
+ <div class="boite"><b>Factures en retard</b>${table(["Facture","Client","Échéance","Reste"],a.retard.map(r=>`<tr><td>${esc(r.numero)}</td><td>${esc(r.client)}</td><td>${fr(r.echeance)}</td><td class="n">${eur(r.reste)}</td></tr>`),"Aucun retard.")}</div>
+ <div class="boite"><b>Suivi par client</b>${table(["Client","Mail envoyé","A répondu","Devis","Facturé","Payé","Reste dû"],a.clients.map(c=>`<tr><td>${esc(c.nom||c.email)}<br><span class="petit">${esc(c.email)}</span></td><td>${c.envoye?fr(c.envoye):"—"}</td><td>${c.reponse?"oui":"—"}</td><td class="n">${c.devise?eur(c.devise):"—"}</td><td class="n">${c.facture?eur(c.facture):"—"}</td><td class="n">${c.paye?eur(c.paye):"—"}</td><td class="n">${c.reste?eur(c.reste):"—"}</td></tr>`),"Aucun client suivi.")}</div>
+ <p class="petit">C'est un outil de suivi, pas un logiciel de comptabilité certifié : il ne remplace ni ton comptable ni tes déclarations.</p>`},
+connexions(){const c=G.connexions,etat=x=>x.connecte?`<span class="tag ok">connecté</span> <span class="petit">${x.derniere?"dernière synchronisation "+fr(x.derniere):"pas encore synchronisé"}</span>`:'<span class="tag">non connecté</span>';return `<div class="avis">Saisis tes clés toi-même, ici uniquement. Elles restent sur ce PC, chiffrées par Windows, et ne sont jamais réaffichées. Le logiciel ne fait que lire : il ne peut ni encaisser, ni rembourser, ni virer. Donne tout de même à chaque clé le moins de droits possible.</div>
+ <div class="deux"><div class="boite"><b>Stripe</b> ${etat(c.stripe)}<p class="petit">Dans Stripe : Développeurs → Clés API → « Créer une clé restreinte », avec le droit « Charges : lecture » seulement. La clé commence par rk_. La clé secrète complète (sk_live_) est refusée.</p>${champ("sCle","Clé restreinte","","password",'autocomplete="new-password"')}<div class="l"><button class="b plein" data-connecter="stripe">Connecter</button>${c.stripe.connecte?'<button class="b rouge" data-deconnecter="stripe">Déconnecter</button>':""}</div></div>
+ <div class="boite"><b>PayPal</b> ${etat(c.paypal)}<p class="petit">Sur developer.paypal.com (compte professionnel) : crée une application, active seulement « Transaction Search », puis copie son Client ID et son secret. Les 90 derniers jours sont récupérés.</p>${champ("yId","Client ID","","password",'autocomplete="new-password"')}${champ("ySecret","Secret","","password",'autocomplete="new-password"')}<label><input type="checkbox" id="yEssai">Compte d'essai (sandbox)</label><div class="l" style="margin-top:8px"><button class="b plein" data-connecter="paypal">Connecter</button>${c.paypal.connecte?'<button class="b rouge" data-deconnecter="paypal">Déconnecter</button>':""}</div></div></div>
+ <div class="boite"><b>Revolut, SumUp, banque et autres</b><p class="petit">Pas de connexion directe pour l'instant : exporte un fichier CSV depuis la plateforme, puis importe-le dans l'onglet « Paiements ». Les doublons sont ignorés.</p></div>`},
+entreprise(){const e=G.entreprise;return `<div class="boite"><b>Mon entreprise</b><p class="petit">Ces informations ne figurent sur un document que si tu coches « Mettre les informations de mon entreprise ».</p><div class="g">${[["nom","Nom"],["marque","Nom commercial"],["adresse","Adresse"],["telephone","Téléphone"],["email","E-mail"],["siret","SIRET (14 chiffres)"],["tva","Mention de TVA"],["paiement","Comment te payer (texte affiché sur les documents)"]].map(([k,t])=>champ("m_"+k,t,e[k])).join("")}${champ("m_validite","Validité d'un devis (jours)",e.validite,"number")}${champ("m_echeance","Échéance d'une facture (jours)",e.echeance,"number")}</div>
+ <label class="c">Conditions en bas de page<textarea id="m_conditions" rows="3">${esc(e.conditions)}</textarea></label><label><input type="checkbox" id="m_par_defaut" ${e.par_defaut?"checked":""}>Mettre ces informations par défaut sur les nouveaux documents</label><p><button class="b plein" data-entreprise>Enregistrer</button></p></div>`}};
+
+function rendre(){
+ const O=[["projets","Projets"],["documents","Devis et factures"],["paiements","Paiements"],["analyse","Analyse"],["connexions","Connexions"],["entreprise","Mon entreprise"]];
+ $("#onglets").innerHTML=O.map(([i,l])=>`<button class="${onglet===i?"on":""}" data-onglet="${i}">${l}</button>`).join("");
+ const ouverts=tous("details[open]").map(d=>d.dataset.id);$("#vue").innerHTML=VUES[onglet]();ouverts.forEach(i=>{const d=$(`details[data-id="${i}"]`);if(d)d.open=true});
+}
+const v=i=>$("#"+i).value,coche=i=>$("#"+i).checked;
+document.addEventListener("change",async e=>{const t=e.target,d=t.dataset;
+ if(t.id==="pInfos")$("#pClient").hidden=!t.checked;
+ else if(d.c){lignes[+d.i][d.c]=t.value}
+ else if(d.statut)agir("document-action",{id:+d.statut,action:t.value},"État mis à jour.")
+ else if(d.lier)agir("lier",{paiement:+d.lier,document:+t.value||0},"Rattachement mis à jour.")
+ else if(t.id==="iFichier"&&t.files[0]){const source=v("iSource")||"import";agir("importer",{csv:await t.files[0].text(),source},j=>`${j.ajoutes} paiement(s) ajouté(s), ${j.ignores} ligne(s) ignorée(s).`)}
+});
+document.addEventListener("input",e=>{if(e.target.dataset.c)lignes[+e.target.dataset.i][e.target.dataset.c]=e.target.value});
+document.addEventListener("click",async e=>{const x=e.target.closest("button");if(!x||!G)return;const d=x.dataset;
+ const garderClient=()=>{if($("#dc_nom"))brouillon={client:Object.fromEntries(["nom","email","adresse","telephone","siret"].map(k=>[k,v("dc_"+k)])),projet:+v("dProjet")||0}};
+ if(d.onglet){onglet=d.onglet;rendre()}
+ else if(x.hasAttribute("data-creer-projet")){const client=coche("pInfos")?Object.fromEntries(CLIENT.map(([k])=>[k,v("pc_"+k)])):{};await agir("projet",{nom:v("pNom"),secteur:v("pSec"),budget:v("pBudget"),notes:v("pNotes"),client,avec_agents:coche("pAgents")},"Projet lancé et enregistré.")}
+ else if(d.majProjet){const i=d.majProjet;agir("projet-modifier",{id:+i,nom:v("n"+i),etat:v("e"+i),budget:v("b"+i),notes:v("no"+i),client:Object.fromEntries(CLIENT.map(([k])=>[k,v(`c${i}_${k}`)]))},"Projet enregistré.")}
+ else if(d.docProjet){const p=G.projets.find(q=>q.id===+d.docProjet);brouillon={projet:p.id,client:{...p.client,nom:p.client.nom||p.nom}};onglet="documents";rendre();scrollTo(0,0)}
+ else if(x.hasAttribute("data-ajouter-ligne")){garderClient();lignes.push({desc:"",qte:1,pu:""});rendre()}
+ else if(d.retirerLigne!==undefined){garderClient();lignes.splice(+d.retirerLigne,1);if(!lignes.length)lignes=[{desc:"",qte:1,pu:""}];rendre()}
+ else if(x.hasAttribute("data-creer-doc")){garderClient();const j=await agir("document",{type:v("dType"),projet:brouillon.projet,client:brouillon.client,lignes,avec_entreprise:coche("dEntreprise"),notes:v("dNotes")},"Document créé.");if(j){lignes=[{desc:"",qte:1,pu:""}];brouillon={};rendre()}}
+ else if(d.action){if(d.action!=="supprimer"||confirm("Supprimer ce devis en brouillon ?"))agir("document-action",{id:+d.doc,action:d.action},"C'est fait.")}
+ else if(x.hasAttribute("data-synchroniser")){annoncer("Synchronisation en cours…");agir("synchroniser",{},j=>j.bilan)}
+ else if(x.hasAttribute("data-paiement"))agir("paiement",{jour:v("mJour"),montant:v("mMontant"),client:v("mClient"),email:v("mEmail"),source:v("mSource"),libelle:v("mLibelle")},"Paiement enregistré.")
+ else if(d.connecter==="stripe")agir("connecter",{plateforme:"stripe",cle:v("sCle")},"Clé enregistrée sur ce PC. Clique sur « Synchroniser » dans « Paiements ».")
+ else if(d.connecter==="paypal")agir("connecter",{plateforme:"paypal",identifiant:v("yId"),secret:v("ySecret"),essai:coche("yEssai")},"Identifiants enregistrés sur ce PC.")
+ else if(d.deconnecter){if(confirm("Effacer les clés de cette plateforme sur ce PC ?"))agir("deconnecter",{plateforme:d.deconnecter},"Déconnecté.")}
+ else if(x.hasAttribute("data-entreprise")){const c={};["nom","marque","adresse","telephone","email","siret","tva","paiement","validite","echeance","conditions"].forEach(k=>c[k]=v("m_"+k));c.par_defaut=coche("m_par_defaut");agir("entreprise",c,"Enregistré.")}
+});
+charger();
+</script></body></html>

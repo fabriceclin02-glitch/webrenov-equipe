@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Web Rénov Équipe</title>
+<style>
+:root{--bg:#0b0d14;--card:#141826;--card2:#1b2033;--line:#262c42;--txt:#e8eaf2;--mute:#8d93a8;--acc:#8b5cf6;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 "Segoe UI",Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit}a{color:#a78bfa}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,13,20,.96);z-index:5}
+h1{font-size:20px;margin:0}h1 small{color:var(--mute);font-weight:500;font-size:13px;margin-left:8px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.pill{padding:5px 10px;border-radius:99px;background:var(--card2);font-size:12px;font-weight:700;border:1px solid var(--line)}
+.pill i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.btn{border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.d{background:#7f1d1d;border-color:#7f1d1d}.btn.s{padding:5px 10px;font-size:12px}
+input,select,textarea{background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px;min-width:0;max-width:100%}
+main{padding:20px 24px 80px;max-width:1500px;margin:auto}
+.alerte{border:1px solid #eab308;border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.clipia{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;background:linear-gradient(120deg,#171235,#141826 60%);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:18px}
+.orbe{text-align:center;font-weight:800;letter-spacing:.35em;font-size:12px}canvas{width:170px;height:170px;display:block;margin:auto}
+.fil{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto;margin:8px 0}
+.bub{max-width:85%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;background:var(--card2);align-self:flex-start}
+.bub.f{align-self:flex-end;background:var(--acc);color:#fff}.bub small{display:block;opacity:.6;font-size:11px}
+.ligne{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ligne>input.grand{flex:1;min-width:180px}
+.kpis{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.kpi b{display:block;font-size:24px}.kpi span{color:var(--mute);font-size:12px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);margin:24px 0 12px}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.ag{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:9px;position:relative;min-width:0}
+.ag .top{display:flex;gap:12px;align-items:center;padding-right:70px}svg.av{width:58px;height:58px;flex:none}svg.av.pt{width:36px;height:36px}
+.ag .nm{font-weight:800;font-size:16px}.rl{color:var(--mute);font-size:12px}.ag .st{font-size:13px;color:#c5c9d8}
+.on-dot{position:absolute;top:14px;right:14px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px}
+.bloc{border-top:1px solid var(--line);padding-top:7px;font-size:12.5px}.bloc b.t{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.bloc ul{margin:3px 0 0;padding-left:16px}.bloc li{margin:2px 0;overflow-wrap:anywhere}.fait{color:#a7f3d0}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:24px 0 12px}.tabs button{background:transparent;border:1px solid var(--line);color:var(--mute);padding:8px 14px;border-radius:99px;cursor:pointer;font-weight:700}.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-size:12px;text-transform:uppercase;background:var(--card2)}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#191e30}.scroll{overflow-x:auto}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--card2);border:1px solid var(--line);margin:2px}
+.ok{background:#14532d}.ko{background:#7f1d1d}.bleu{background:#1e3a8a}
+.boite{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;min-width:0}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.champ{display:grid;gap:4px;margin-bottom:10px}.champ label{font-size:12px;font-weight:700;color:var(--mute)}
+.galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.galerie .boite{margin:0;overflow-wrap:anywhere;font-size:12px}.galerie img{width:100%;height:150px;object-fit:contain;background:#000;border-radius:8px}
+.mute{color:var(--mute)}.vide{padding:24px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+dialog{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:18px;padding:0;width:min(780px,94vw);max-height:90vh}dialog::backdrop{background:rgba(0,0,0,.6)}
+.dh{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}.db{padding:16px 18px;overflow:auto;max-height:66vh}.df{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+iframe{width:100%;height:340px;border:1px solid var(--line);border-radius:10px;background:#fff}video{width:100%;border-radius:10px}pre{white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:10px;max-height:240px;overflow:auto}
+#annonce{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(640px,92vw);background:#1e1840;border:1px solid var(--acc);border-radius:12px;padding:10px 16px;display:none;z-index:20}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:700px){.clipia{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}main,header{padding-left:12px;padding-right:12px}.pills{margin-left:0}table{min-width:620px}}
+</style></head><body>
+<header><h1>Web Rénov Équipe<small id="maj"></small></h1><div class="pills" id="pills"></div>
+<div class="ligne"><button class="btn p" id="cycle">▶ Lancer un cycle</button><button class="btn d" id="stop">■ Tout arrêter</button><button class="btn" id="go">⟳ Reprendre</button></div></header>
+<main>
+<div id="alertes"></div>
+<section class="clipia"><div class="orbe"><canvas id="orbe" width="340" height="340"></canvas>CLIPIA</div>
+ <div style="min-width:0"><div class="ligne"><b style="font-size:16px">Clipia</b><span class="mute" id="mode"></span><span style="flex:1"></span><button class="btn s" id="voix"></button></div>
+ <div class="fil" id="fil"></div>
+ <div class="ligne"><button class="btn p" id="micro" title="Parler (le navigateur a besoin d'Internet pour la dictée)">🎤</button><input class="grand" id="dire" placeholder="Parle ou écris à Clipia : « fais le bilan », « qui relancer ? », « mets Hugo en pause », « crée un projet pour la pizzeria Da Marco »"><button class="btn p" id="envoyer">Envoyer</button></div></div></section>
+<div class="kpis" id="kpis"></div>
+<h2 id="titreEquipe">L'équipe</h2><div class="team" id="team"></div>
+<div class="tabs" id="tabs"></div><div id="vue"></div>
+</main>
+<dialog id="dlg"><div class="dh" id="dh"></div><div class="db" id="db"></div><div class="df" id="df"></div></dialog>
+<div id="annonce" role="status"></div>
+<script>
+"use strict";
+let E=null,onglet="taches",filtre="",ouvert=null,derniere=null,minuteur,voixOn=localStorage.getItem("voix")==="1";
+const $=s=>document.querySelector(s),tous=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dat=s=>{if(!s)return"—";const d=new Date(s);return isNaN(d)?esc(s):d.toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})};
+const fic=p=>"/fichier?p="+encodeURIComponent(p),cre=n=>"/creation?p="+encodeURIComponent(n);
+/* Avatars originaux, dessinés en SVG */
+function avatar(a,petit){const c=/^#[0-9a-f]{6}$/i.test(a.couleur)?a.couleur:"#8b5cf6",v=Math.abs(a.visage|0)%7;
+ const peau=["#f1c7a3","#e0ac69","#c68642","#f5d0b5","#8d5524","#ffdbac","#d29a6f"][v],chev=["#2b1d14","#b5651d","#111","#e6c36a","#3b2a20","#6b3e26","#c0392b"][v];
+ const coiffure=[`<path d="M22 40 Q22 14 50 14 Q78 14 78 40 Q70 26 50 26 Q30 26 22 40Z" fill="${chev}"/>`,`<path d="M18 52 Q16 12 50 12 Q84 12 82 52 L78 70 Q76 34 50 30 Q24 34 22 70Z" fill="${chev}"/>`,
+  `<path d="M20 44 Q20 12 50 12 Q80 12 80 44 Q72 30 58 30 L50 22 L42 30 Q28 30 20 44Z" fill="${chev}"/><circle cx="50" cy="10" r="8" fill="${chev}"/>`,`<path d="M24 38 Q26 16 50 16 Q74 16 76 38 Q66 22 50 24 Q34 22 24 38Z" fill="${chev}"/><rect x="24" y="30" width="52" height="6" rx="3" fill="${c}"/>`,
+  `<path d="M18 50 Q18 12 50 12 Q82 12 82 50 Q82 78 70 84 L70 44 Q50 36 30 44 L30 84 Q18 78 18 50Z" fill="${chev}"/>`,`<path d="M22 42 Q22 16 50 16 Q78 16 78 42 L74 34 L66 38 L58 30 L50 36 L42 30 L34 38 L26 34Z" fill="${chev}"/>`,
+  `<path d="M20 46 Q20 12 50 12 Q80 12 80 46 Q76 28 50 28 Q24 28 20 46Z" fill="${chev}"/><path d="M76 40 Q90 60 80 80" stroke="${chev}" stroke-width="9" fill="none" stroke-linecap="round"/>`][v];
+ return `<svg class="av ${petit?"pt":""}" viewBox="0 0 100 100" role="img" aria-label="${esc(a.nom)}"><circle cx="50" cy="50" r="48" fill="${c}"/><path d="M18 100 Q20 74 50 72 Q80 74 82 100Z" fill="#fff" opacity=".9"/><path d="M30 100 Q32 80 50 80 Q68 80 70 100Z" fill="${c}" opacity=".7"/><rect x="43" y="60" width="14" height="14" rx="5" fill="${peau}"/><ellipse cx="50" cy="46" rx="25" ry="27" fill="${peau}"/>${coiffure}<circle cx="41" cy="48" r="3.2" fill="#1f2937"/><circle cx="59" cy="48" r="3.2" fill="#1f2937"/><path d="M42 59 Q50 65 58 59" stroke="#7c2d12" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="36" cy="56" r="4" fill="#f87171" opacity=".25"/><circle cx="64" cy="56" r="4" fill="#f87171" opacity=".25"/></svg>`}
+const N=id=>(E.agents[id]||{}).nom||id;
+
+function annoncer(t){const a=$("#annonce");a.textContent=t;a.style.display="block";clearTimeout(minuteur);minuteur=setTimeout(()=>a.style.display="none",8000)}
+function parler(t){if(!voixOn||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t.slice(0,350));u.lang="fr-FR";const v=speechSynthesis.getVoices().find(x=>x.lang.startsWith("fr")&&x.localService);if(v)u.voice=v;speechSynthesis.speak(u)}
+async function api(chemin,corps){const r=await fetch("/api/"+chemin,corps===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-WR":"1"},body:JSON.stringify(corps)});const j=await r.json();if(!r.ok)throw new Error(j.erreur||r.status);return j}
+async function agir(chemin,corps,ok){try{const j=await api(chemin,corps);if(ok)annoncer(ok);await charger(true);return j}catch(e){annoncer(e.message)}}
+
+async function charger(force){
+ try{E=await api("etat")}catch(e){$("#maj").textContent="l'équipe ne répond pas : est-elle toujours lancée ?";return}
+ const nouvelles=derniere===null?[]:E.taches.filter(t=>t.id>derniere&&["envoi","reponse","maquette","video","studio","projet","mission","rebond"].includes(t.action)).reverse();
+ derniere=E.taches.length?E.taches[0].id:0;
+ if(nouvelles.length){const m="Clipia · "+nouvelles.slice(-3).map(t=>`${N(t.agent)} : ${t.detail}`).join(" — ");annoncer(m);parler(m)}
+ rendreHaut();
+ const saisie=document.activeElement&&$("#vue").contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+ const formulaire=onglet==="studio"||onglet==="projets";
+ if(force||(!saisie&&!formulaire))rendreVue();
+ if(ouvert&&ouvert.t==="chat"&&$("#dlg").open)rendreChat(ouvert.id,true);
+}
+function rendreHaut(){
+ $("#maj").textContent="mis à jour "+new Date().toLocaleTimeString("fr-FR")+(E.occupe?" · cycle en cours…":"");
+ const s=E.systeme,P=(ok,t)=>`<span class="pill"><i style="background:${ok?"var(--ok)":"var(--bad)"}"></i>${t}</span>`;
+ $("#pills").innerHTML=P(s.internet,"Internet")+P(s.horaires,"Horaires d'envoi")+P(s.ia,"IA locale")+P(s.gmail,"Gmail relié");
+ let al="";if(E.arrete)al+=`<div class="alerte"><b>Tout est arrêté.</b> Clique sur « Reprendre » pour relancer l'équipe.</div>`;
+ if(E.agents.paul.reglages.pause)al+=`<div class="alerte"><b>Envois suspendus.</b> Cette équipe n'envoie aucun mail. Ton équipe actuelle écrit déjà : n'active les envois (réglages de ${esc(N("paul"))}) que si tu veux que celle-ci écrive aussi.</div>`;
+ $("#alertes").innerHTML=al;
+ $("#mode").textContent=s.ia?"IA locale lancée : je peux discuter":"IA locale non lancée : je comprends les ordres courants";
+ $("#voix").textContent=voixOn?"🔊 Voix activée":"🔇 Activer la voix";
+ const fil=$("#fil"),bas=fil.scrollTop+fil.clientHeight>=fil.scrollHeight-20,msgs=E.clipia.length?E.clipia:[{de:"agent",texte:"Bonjour, je suis Clipia. Je dirige l'équipe : demande-moi un bilan, une relance, un projet, ou donne un ordre à un agent.",quand:null}];
+ const html=msgs.map(m=>`<div class="bub ${m.de==="moi"?"f":""}">${esc(m.texte)}${m.quand?`<small>${dat(m.quand)}</small>`:""}</div>`).join("");
+ if(fil.dataset.h!==html){fil.innerHTML=html;fil.dataset.h=html;if(bas||!fil.dataset.vu){fil.scrollTop=1e6;fil.dataset.vu=1}}
+ const k=E.compteurs;$("#kpis").innerHTML=[["envoyes","Dossiers envoyés"],["aujourdhui","Envoyés aujourd'hui"],["reponses","Réponses"],["interesses","Intéressés"],["prets","Prêts à partir"],["stop","STOP"],["rebonds","Non distribués"],["ecartes","Sites écartés"]].map(([c,l])=>`<div class="kpi"><b>${k[c]|0}</b><span>${l}</span></div>`).join("");
+ const L=Object.entries(E.agents);$("#titreEquipe").textContent=`L'équipe (${L.length} agents + Clipia)`;
+ $("#team").innerHTML=L.map(([id,a])=>{const afaire=a.a_faire.map(m=>m.texte).concat(a.dossiers_en_attente),faites=a.taches.filter(t=>!["attente","erreur","mission_recue","cycle","arret","reglage",""].includes(t.action));
+  const actif=a.reglages.actif&&!E.arrete,attente=a.taches[0]&&["attente","erreur"].includes(a.taches[0].action)?a.taches[0].detail:"";
+  return `<div class="ag"><span class="on-dot" style="background:${actif?"#14532d":"#3f1d1d"}">${actif?"au travail":E.arrete?"arrêté":"en pause"}</span>
+  <div class="top">${avatar(a)}<div><div class="nm">${esc(a.nom)}</div><div class="rl">${esc(a.role)}</div></div></div><div class="st">${esc(a.etat)}</div>
+  <div class="bloc"><b class="t">À faire (${afaire.length})</b>${afaire.length?`<ul>${afaire.slice(0,3).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:'<span class="mute">Rien en attente.</span>'}</div>
+  <div class="bloc"><b class="t">Fait (${a.nb_faites|0})</b>${faites.length?`<ul class="fait">${faites.slice(0,3).map(t=>`<li>${dat(t.quand)} · ${esc(t.detail)}</li>`).join("")}</ul>`:'<span class="mute">Rien pour l\'instant.</span>'}</div>
+  ${attente?`<div class="bloc mute">⏳ ${esc(attente)}</div>`:""}
+  <div class="acts"><button class="btn s p" data-chat="${esc(id)}">💬 Discuter</button><button class="btn s" data-cfg="${esc(id)}">⚙ Réglages</button><button class="btn s" data-taches="${esc(id)}">Tâches</button></div></div>`}).join("");
+}
+
+const ETAT={trouve:"trouvé",verifie:"vérifié",maquette:"maquette faite",pret:"prêt à partir",envoye:"envoyé",rejete:"écarté",erreur:"erreur"},GENRE={refus:"refus / STOP",interesse:"intéressé",reponse:"à lire"};
+const tagEtat=p=>`<span class="tag ${p.etat==="envoye"?"bleu":p.etat==="pret"?"ok":p.etat==="rejete"||p.etat==="erreur"?"ko":""}">${esc(ETAT[p.etat]||p.etat)}</span>`+(p.reponse?'<span class="tag ok">a répondu</span>':"")+(p.stop?'<span class="tag ko">STOP</span>':"")+(p.rebond?'<span class="tag ko">non distribué</span>':"")+(p.relance_le?'<span class="tag">relancé</span>':"");
+const table=(tetes,lignes,vide)=>lignes.length?`<div class="scroll"><table><tr>${tetes.map(t=>`<th>${t}</th>`).join("")}</tr>${lignes.join("")}</table></div>`:`<div class="vide">${vide}</div>`;
+const options=sel=>Object.entries(E.agents).map(([i,a])=>`<option value="${esc(i)}" ${i===sel?"selected":""}>${esc(a.nom)} · ${esc(a.role)}</option>`).join("");
+const VUES={
+taches(){const ms=E.missions.filter(m=>!filtre||m.agent===filtre),att=Object.entries(E.agents).filter(([i])=>!filtre||i===filtre).flatMap(([i,a])=>a.dossiers_en_attente.map(t=>[i,t]));
+ const done=E.taches.filter(t=>(!filtre||t.agent===filtre));
+ return `<div class="ligne" style="margin-bottom:10px"><button class="btn s ${filtre?"":"p"}" data-f="">Tous</button>${Object.keys(E.agents).map(i=>`<button class="btn s ${filtre===i?"p":""}" data-f="${esc(i)}">${esc(N(i))}</button>`).join("")}</div>
+ <div class="boite"><b>Donner une tâche</b><div class="ligne" style="margin-top:8px"><select id="mAgent">${options(filtre||"atlas")}</select><input class="grand" id="mTexte" placeholder="Ex. : flyer pour Boulangerie Martin"><button class="btn p" data-ajout-mission>Ajouter</button><button class="btn" data-executer>Exécuter les créations en attente</button></div><div class="mute">Les flyers, cartes, visuels et logiciels sont créés par l'équipe. Les autres tâches restent « à faire » jusqu'à ce que tu les coches.</div></div>
+ <h2>À faire (${ms.filter(m=>m.etat==="a_faire").length+att.length})</h2>${table(["Agent","Tâche",""],
+   ms.filter(m=>m.etat==="a_faire").map(m=>`<tr><td><b>${esc(N(m.agent))}</b></td><td>${esc(m.texte)}</td><td><button class="btn s" data-faite="${m.id|0}">✓ Fait</button> <button class="btn s" data-retirer="${m.id|0}">Retirer</button></td></tr>`).concat(att.map(([i,t])=>`<tr><td><b>${esc(N(i))}</b></td><td>${esc(t)}</td><td class="mute">dans le cycle</td></tr>`)),"Rien en attente.")}
+ <h2>Tâches terminées sur demande (${ms.filter(m=>m.etat==="fait").length})</h2>${table(["Quand","Agent","Tâche","Résultat"],ms.filter(m=>m.etat==="fait").map(m=>`<tr><td>${dat(m.fait_le)}</td><td><b>${esc(N(m.agent))}</b></td><td>${esc(m.texte)}</td><td>${m.fichier?`<a href="${cre(m.fichier)}" target="_blank">ouvrir</a> · `:""}${esc(m.resultat)}</td></tr>`),"Aucune pour l'instant.")}
+ <h2>Journal de tout ce qui a été fait</h2>${table(["Quand","Agent","Action"],done.map(t=>`<tr ${t.url?`class="cl" data-fiche="${esc(t.url)}"`:""}><td>${dat(t.quand)}</td><td><b>${esc(N(t.agent))}</b></td><td>${esc(t.detail)}</td></tr>`),"Aucune action.")}`},
+projets(){return `<div class="deux"><div class="boite"><b>Nouveau projet</b><div class="champ"><label>Nom du projet</label><input id="pNom" placeholder="Pizzeria Da Marco"></div><div class="champ"><label>Secteur</label><select id="pSec"><option value="">Deviner d'après le nom</option>${E.secteurs.map(s=>`<option>${esc(s.nom)}</option>`).join("")}</select></div><button class="btn p" data-projet>Créer le projet</button></div>
+ <div class="boite"><b>Nouvel agent</b><div class="champ"><label>Nom</label><input id="aNom"></div><div class="champ"><label>Métier</label><input id="aRole"></div><div class="champ"><label>Mission</label><input id="aMis"></div><div class="ligne"><label>Couleur <input type="color" id="aCol" value="#8b5cf6" style="padding:2px;width:48px;height:34px"></label><label>Visage <select id="aVis">${[0,1,2,3,4,5,6].map(i=>`<option value="${i}">${i+1}</option>`).join("")}</select></label><button class="btn p" data-agent>Créer l'agent</button></div></div></div>
+ ${E.projets.map(p=>`<div class="boite"><b style="font-size:16px">${esc(p.nom)}</b> <span class="tag">${esc(p.secteur)}</span><span class="tag">${esc(p.etat)}</span><span class="mute"> créé le ${dat(p.cree)} · ${p.faites|0} fait(s), ${p.a_faire|0} à faire</span>
+  <div>${p.livrables.map(l=>`<span class="tag">${esc(l)}</span>`).join("")}</div><div class="ligne" style="margin:8px 0">${p.agents.filter(i=>E.agents[i]).map(i=>`<span title="${esc(N(i))}">${avatar(E.agents[i],true)}</span>`).join("")}</div>
+  <div class="ligne"><select id="pa${p.id|0}">${options("atlas")}</select><button class="btn s" data-pa="${p.id|0}">Ajouter au projet</button><button class="btn s p" data-logiciel="${p.id|0}">Créer son logiciel</button></div></div>`).join("")||'<div class="vide">Aucun projet. Crée le premier ici ou demande à Clipia.</div>'}
+ <h2>Secteurs automatisables</h2>${table(["Secteur","Ce que l'équipe prépare","Agents conseillés"],E.secteurs.map(s=>`<tr><td><b>${esc(s.nom)}</b></td><td>${s.automatise.map(a=>`<span class="tag">${esc(a)}</span>`).join("")}</td><td>${s.agents.map(esc).join("<br>")}</td></tr>`),"")}`},
+studio(){return `<div class="deux"><div class="boite"><b>Création</b><div class="champ"><label>Quoi</label><select id="sGenre"><option value="flyer">Flyer (PNG et PDF)</option><option value="carte">Carte de visite (PNG et PDF)</option><option value="reseaux">Visuels Instagram, Facebook, TikTok / WhatsApp</option><option value="logiciel">Logiciel de gestion</option><option value="clip">Clip vidéo (FFmpeg)</option></select></div>
+ <div class="champ"><label>Entreprise</label><input id="sNom"></div><div class="champ"><label>Activité</label><select id="sType">${Object.entries(E.logiciels).map(([k,v])=>`<option value="${esc(k)}" ${k==="artisan"?"selected":""}>${esc(v)}</option>`).join("")}</select></div></div>
+ <div class="boite"><b>Textes (rien n'est inventé)</b><div class="champ"><label>Accroche</label><input id="sAccroche"></div><div class="champ"><label>Texte</label><input id="sTexte"></div><div class="ligne"><input id="sTel" placeholder="Téléphone"><input id="sVille" placeholder="Ville"><button class="btn p" data-creer>Créer</button></div></div></div>
+ <h2>Créations (${E.creations.length})</h2>${E.creations.length?`<div class="galerie">${E.creations.map(c=>`<a class="boite" href="${cre(c.nom)}" target="_blank">${c.nom.endsWith(".png")?`<img src="${cre(c.nom)}" alt="" loading="lazy">`:""}${esc(c.nom)}</a>`).join("")}</div>`:'<div class="vide">Aucune création pour l\'instant.</div>'}`},
+envois(){return `<div class="ligne" style="margin-bottom:10px"><input class="grand" id="url" placeholder="Ajouter le site d'une entreprise (https://…)"><button class="btn" data-url>Ajouter</button></div>`+table(["Entreprise","État","Envoyé le","Contact","Défauts relevés","Réponse"],E.prospects.filter(p=>p.etat!=="rejete"&&p.etat!=="trouve").map(p=>`<tr class="cl" data-fiche="${esc(p.url)}"><td><b>${esc(p.nom||p.domaine)}</b><br><span class="mute">${esc(p.ville)}</span></td><td>${tagEtat(p)}</td><td>${dat(p.envoye_le)}</td><td>${esc(p.email)}<br><span class="mute">${esc(p.tel)}</span></td><td>${p.defauts.map(esc).join("<br>")}</td><td>${p.reponses.length?esc(p.reponses[p.reponses.length-1].extrait.slice(0,90)):"—"}</td></tr>`),"Aucun dossier pour l'instant : lance un cycle ou ajoute un site.")},
+relances(){return table(["Entreprise","Envoyé le","Contact",""],E.relances.map(r=>`<tr><td><b>${esc(r.nom)}</b></td><td>${dat(r.envoye_le)}</td><td>${esc(r.email)}<br>${esc(r.tel||"pas de téléphone")}</td><td><button class="btn s p" data-relancer="${esc(r.url)}">Envoyer une relance</button></td></tr>`),"Personne à relancer pour l'instant.")},
+reponses(){return table(["Reçu","Entreprise","Type","Message"],E.prospects.flatMap(p=>p.reponses.map(r=>`<tr class="cl" data-fiche="${esc(p.url)}"><td>${dat(r.quand)}</td><td><b>${esc(p.nom)}</b><br><span class="mute">${esc(r.email)}</span></td><td><span class="tag ${r.type==="interesse"?"ok":r.type==="refus"?"ko":""}">${esc(GENRE[r.type]||r.type)}</span></td><td>${esc(r.extrait)}</td></tr>`)),"Aucune réponse client pour l'instant.")},
+constats(){return table(["Site","Décision","Constat"],E.prospects.map(p=>`<tr class="cl" data-fiche="${esc(p.url)}"><td><b>${esc(p.domaine)}</b><br><span class="mute">${esc(p.nom)}</span></td><td>${tagEtat(p)}<br><span class="mute">${esc(p.raison)}</span></td><td>${p.defauts.map(esc).join("<br>")||"—"}</td></tr>`),"Aucun site vérifié pour l'instant.")}};
+function rendreVue(){
+ const O=[["taches","Toutes les tâches"],["projets",`Projets (${E.projets.length})`],["studio","Studio"],["envois","Envois & prospects"],["relances",`À relancer (${E.relances.length})`],["reponses","Réponses clients"],["constats","Constats des sites"]];
+ $("#tabs").innerHTML=O.map(([i,l])=>`<button class="${onglet===i?"on":""}" data-onglet="${i}">${l}</button>`).join("");
+ $("#vue").innerHTML=VUES[onglet]();
+}
+
+function ouvrir(h,b,f){$("#dh").innerHTML=h;$("#db").innerHTML=b;$("#df").innerHTML=(f||"")+'<button class="btn" data-fermer>Fermer</button>';if(!$("#dlg").open)$("#dlg").showModal()}
+function fiche(url){const p=E.prospects.find(x=>x.url===url);if(!p)return;ouvert={t:"fiche"};
+ ouvrir(`<div><b style="font-size:17px">${esc(p.nom||p.domaine)}</b><div class="mute">${esc(p.url)}</div></div>`,`<p>${tagEtat(p)}</p><p>${esc(p.email||"—")} · ${esc(p.tel||"pas de téléphone")} · ${esc(p.ville)}</p><h2>Défauts relevés</h2>${p.defauts.map(esc).join("<br>")||"—"}
+ ${p.maquette?`<h2>Maquette</h2><iframe sandbox="allow-scripts" src="${fic(p.maquette)}"></iframe><a href="${fic(p.maquette)}" target="_blank">Ouvrir en grand</a>`:""}${p.video_hd?`<h2>Vidéo</h2><video controls src="${fic(p.video_hd)}"></video>`:""}${p.corps?`<h2>Mail envoyé le ${dat(p.envoye_le)}</h2><pre>${esc(p.corps)}</pre>`:""}
+ <h2>Réponses</h2>${p.reponses.map(r=>`<div class="boite">${esc(GENRE[r.type]||r.type)} · ${dat(r.quand)}<br>${esc(r.extrait)}</div>`).join("")||"Aucune."}<h2>Historique (chaque agent)</h2>${p.historique.map(h=>`<div><span class="mute">${dat(h.quand)}</span> <b>${esc(N(h.agent))}</b> — ${esc(h.detail)}</div>`).join("")||"—"}`)}
+function rendreChat(id,maj){const a=E.agents[id];if(!a)return;const corps=(a.messages.length?a.messages:[{de:"agent",texte:`Bonjour, je suis ${a.nom}. ${a.mission}`}]).map(m=>`<div class="bub ${m.de==="moi"?"f":""}">${esc(m.texte)}</div>`).join("");
+ if(maj){const z=$("#db .fil");if(z&&z.innerHTML!==corps){z.innerHTML=corps;$("#db").scrollTop=1e6}return}
+ ouvrir(`${avatar(a)}<div><b style="font-size:17px">${esc(a.nom)}</b><div class="rl">${esc(a.role)} · ${esc(a.etat)}</div></div>`,`<div class="fil" style="max-height:none">${corps}</div>`,`<input id="msg" style="flex:1" placeholder="« où en es-tu ? », « pause », « reprends », « fais un flyer pour … »"><button class="btn p" data-msg="${esc(id)}">Envoyer</button>`);setTimeout(()=>{$("#db").scrollTop=1e6;$("#msg").focus()},40)}
+const LIB={actif:"Au travail (décoché = en pause)",cycle_minutes:"Un cycle toutes les … minutes",metiers:"Métiers à chercher (virgules ; vide = réglage de base)",villes:"Villes (virgules ; vide = réglage de base)",max_nouveaux:"Nouveaux sites par cycle",max_sites:"Sites vérifiés par cycle",couleur1:"Couleur principale imposée",couleur2:"Couleur secondaire imposée",max_par_cycle:"Maquettes par cycle",voix:"Voix off",vitesse:"Vitesse de la voix",moteur:"Moteur vidéo (interne ou openmontage)",openmontage_dossier:"Dossier OpenMontage",pause:"Envois suspendus",max_par_jour:"Envois maximum par jour (5 au plus)",ecart_minutes:"Minutes entre deux envois (20 au moins)",jours_avant_relance:"Proposer une relance après … jours"};
+function reglages(id){const a=E.agents[id];ouvert={t:"cfg"};
+ ouvrir(`${avatar(a)}<div><b style="font-size:17px">Réglages de ${esc(a.nom)}</b><div class="rl">${esc(a.role)}</div></div>`,`<div class="champ"><label>Nom</label><input id="cNom" value="${esc(a.nom)}"></div><div class="champ"><label>Couleur de l'avatar</label><input id="cCol" type="color" value="${esc(a.couleur)}"></div><p class="mute">${esc(a.mission)}</p>`+
+ Object.entries(a.reglages).map(([k,v])=>typeof v==="boolean"?`<div class="champ"><label><input type="checkbox" data-k="${k}" ${v?"checked":""}> ${LIB[k]||k}</label></div>`:`<div class="champ"><label>${LIB[k]||k}</label><input data-k="${k}" type="${typeof v==="number"?"number":"text"}" step="any" value="${esc(v)}"></div>`).join(""),`<button class="btn p" data-sauver="${esc(id)}">Enregistrer</button>`)}
+
+async function direAClipia(){const t=$("#dire").value.trim();if(!t)return;$("#dire").value="";E.clipia.push({de:"moi",texte:t},{de:"agent",texte:"…"});rendreHaut();$("#fil").scrollTop=1e6;
+ const j=await agir("clipia",{texte:t});if(j){parler(j.reponse);$("#fil").scrollTop=1e6}}
+async function envoyerMsg(id){const t=$("#msg").value.trim();if(!t)return;$("#msg").value="";await agir(`agent/${id}/message`,{texte:t});rendreChat(id,true)}
+const val=i=>$(i).value;
+document.addEventListener("click",async e=>{
+ const x=e.target.closest("button,tr[data-fiche]");if(!x||!E)return;const d=x.dataset;
+ if(x.id==="cycle")agir("cycle",{},"Cycle lancé.");else if(x.id==="stop")agir("arreter",{},"Tout est arrêté.");else if(x.id==="go")agir("reprendre",{},"L'équipe reprend.");
+ else if(x.id==="envoyer")direAClipia();
+ else if(x.id==="voix"){voixOn=!voixOn;localStorage.setItem("voix",voixOn?"1":"0");rendreHaut();parler("Voix activée.")}
+ else if(x.id==="micro"){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return annoncer("La dictée n'est pas disponible dans ce navigateur.");const r=new R();r.lang="fr-FR";r.onresult=ev=>{$("#dire").value=ev.results[0][0].transcript;direAClipia()};r.onerror=()=>annoncer("Dictée impossible (micro refusé ou pas d'Internet).");r.start();annoncer("Je t'écoute…")}
+ else if(d.onglet){onglet=d.onglet;rendreVue()}else if(d.f!==undefined){filtre=d.f;rendreVue()}
+ else if(d.chat){ouvert={t:"chat",id:d.chat};rendreChat(d.chat)}else if(d.cfg)reglages(d.cfg)
+ else if(d.taches){onglet="taches";filtre=d.taches;rendreVue();$("#tabs").scrollIntoView({behavior:"smooth"})}
+ else if(d.fiche)fiche(d.fiche)
+ else if(x.hasAttribute("data-fermer")){ouvert=null;$("#dlg").close()}
+ else if(d.msg)envoyerMsg(d.msg)
+ else if(d.sauver){const r={};tous("#db [data-k]").forEach(i=>r[i.dataset.k]=i.type==="checkbox"?i.checked:i.type==="number"?Number(i.value):i.value);
+  if(d.sauver==="paul"&&E.agents.paul.reglages.pause&&!r.pause&&!confirm("Activer les envois ? De vrais mails partiront depuis cette équipe, en plus de ton équipe actuelle."))return;
+  await agir(`agent/${d.sauver}/config`,{nom:val("#cNom"),couleur:val("#cCol"),reglages:r},"Réglages enregistrés.");ouvert=null;$("#dlg").close()}
+ else if(x.hasAttribute("data-ajout-mission"))agir("mission",{agent:val("#mAgent"),texte:val("#mTexte")},"Tâche ajoutée.")
+ else if(x.hasAttribute("data-executer"))agir("executer",{},"Créations traitées.")
+ else if(d.faite)agir("mission-faite",{id:+d.faite})
+ else if(d.retirer)agir("mission-retirer",{id:+d.retirer})
+ else if(x.hasAttribute("data-projet"))agir("projet",{nom:val("#pNom"),secteur:val("#pSec")},"Projet créé.")
+ else if(x.hasAttribute("data-agent"))agir("nouvel-agent",{nom:val("#aNom"),role:val("#aRole"),mission:val("#aMis"),couleur:val("#aCol"),visage:+val("#aVis")},"Agent créé.")
+ else if(d.pa)agir("projet-agent",{projet:+d.pa,agent:val("#pa"+d.pa)},"Agent ajouté au projet.")
+ else if(d.logiciel){const p=E.projets.find(q=>q.id===+d.logiciel);agir("studio",{genre:"logiciel",nom:p.nom,type:p.logiciel},"Logiciel créé : onglet Studio.")}
+ else if(x.hasAttribute("data-creer"))agir("studio",{genre:val("#sGenre"),nom:val("#sNom"),type:val("#sType"),accroche:val("#sAccroche"),texte:val("#sTexte"),telephone:val("#sTel"),ville:val("#sVille")},"C'est prêt.")
+ else if(x.hasAttribute("data-url"))agir("ajouter",{url:val("#url")},"Site ajouté : Hugo le prendra au prochain cycle.")
+ else if(d.relancer){if(confirm("Envoyer une seule relance polie à cette entreprise ?")){const j=await agir("relancer",{url:d.relancer});if(j)annoncer(j.message)}}
+});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.id==="dire")direAClipia();else if(e.target.id==="msg"&&ouvert)envoyerMsg(ouvert.id)});
+/* La sphère de Clipia : des points qui tournent */
+(()=>{const c=$("#orbe").getContext("2d"),pts=[];for(let i=0;i<520;i++){const y=1-2*(i+.5)/520,r=Math.sqrt(1-y*y),a=i*2.399963;pts.push([Math.cos(a)*r,y,Math.sin(a)*r])}
+ const calme=matchMedia("(prefers-reduced-motion: reduce)").matches;let t=0;
+ (function image(){t+=E&&E.occupe?.03:.006;c.clearRect(0,0,340,340);for(const[x,y,z]of pts){const X=x*Math.cos(t)+z*Math.sin(t),Z=z*Math.cos(t)-x*Math.sin(t),f=(Z+1.6)/2.6;c.fillStyle=`hsla(${255+y*45},90%,${55+f*20}%,${.2+f*.8})`;c.fillRect(170+X*135,170+y*135,2+f*2,2+f*2)}if(!calme)setTimeout(()=>requestAnimationFrame(image),40)})()})();
+charger(true);setInterval(()=>{if(!document.hidden)charger(false)},5000);
+</script></body></html>

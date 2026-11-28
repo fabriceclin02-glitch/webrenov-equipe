@@ -1,0 +1,106 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITRE__</title>
+<style>
+:root{--acc:#f97316;--acc2:#fbbf24;--ink:#111827;--paper:#f6f5f2;--mute:#5d6270;--line:#e5e2dc}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55}
+a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:0 24px}
+.demo{background:#000;color:#fff;font-size:12px;text-align:center;padding:6px}
+header{position:sticky;top:0;z-index:9;background:rgba(246,245,242,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:18px;height:68px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;text-decoration:none}
+.brand svg{width:40px;height:40px}.brand small{display:block;font-size:10px;letter-spacing:.14em;color:var(--mute)}
+nav{margin-left:auto;display:flex;gap:20px;font-size:14px;font-weight:600}nav a{text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:800;text-decoration:none;border:0;cursor:pointer;font-size:15px}
+.hot{background:var(--acc);color:#fff;box-shadow:0 12px 24px -12px var(--acc)}.line{border:2px solid currentColor}
+.hero{background:radial-gradient(900px 500px at 80% 10%,color-mix(in srgb,var(--acc) 35%,transparent),transparent),var(--ink);color:#fff;padding:90px 0}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center}
+.pill{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.12em;border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:99px}
+h1{font-size:clamp(38px,5.5vw,66px);line-height:1.02;letter-spacing:-.03em;margin:18px 0}
+.grad{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:#cbd0da;max-width:560px}.ctas{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.card3d{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:28px}
+.card3d svg{width:100%;height:auto}
+section{padding:90px 0}.kick{font-size:12px;font-weight:900;letter-spacing:.16em;color:var(--acc);text-transform:uppercase}
+h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.03em;line-height:1.05;margin:10px 0 12px}.sub{color:var(--mute);max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.tc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}.tc b{display:block;font-size:18px;margin:10px 0 6px}
+.tc i{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--acc);color:#fff;font-style:normal;font-weight:900}
+.studio{background:var(--ink);color:#fff;border-radius:28px;padding:48px}.studio .sub{color:#aab0bd}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 20px}.chips button{border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;padding:9px 14px;border-radius:99px;font-weight:700;cursor:pointer}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+label.t{font-size:12px;font-weight:900;letter-spacing:.14em;opacity:.7}
+.res{background:rgba(255,255,255,.06);border-radius:18px;padding:24px}.res h3{font-size:24px;margin:6px 0 10px}
+.warn{margin-top:14px;font-size:13px;background:color-mix(in srgb,var(--acc2) 18%,transparent);padding:10px 12px;border-radius:10px}
+.diag{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px}
+.idt{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-top:30px}.lg{position:relative;overflow:hidden;border-radius:22px;background:#fff;border:1px solid var(--line);min-height:220px;display:grid;place-items:center}
+.lg.dark{background:var(--ink);color:#fff}.lg svg{width:86%;position:relative;z-index:1}
+.wm{position:absolute;inset:-40%;transform:rotate(-24deg);font-weight:900;font-size:15px;letter-spacing:.2em;color:rgba(127,127,127,.18);line-height:2.4;z-index:2;pointer-events:none;word-spacing:30px}
+.zone{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}.towns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.towns span{background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:99px;font-weight:700;font-size:14px}
+.devis{display:grid;grid-template-columns:1fr 1fr;gap:40px}form{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px;display:grid;gap:14px}
+form label{display:grid;gap:6px;font-weight:700;font-size:13px}input,select,textarea{font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px}
+footer{background:var(--ink);color:#aab0bd;font-size:13px;padding:30px 0}footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.fab{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;background:var(--acc);display:none;place-items:center;color:#fff;font-size:26px;text-decoration:none;box-shadow:0 12px 24px -8px var(--acc)}
+@media(max-width:860px){nav{display:none}.hero .wrap,.sgrid,.idt,.zone,.devis{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.studio{padding:26px}.fab{display:grid}header .tel{display:none}.hero{padding:56px 0}}
+</style></head><body>
+<div class="demo">Maquette de démonstration proposée par __NOM_AUTEUR__ (__MARQUE__) — non officielle · contenu repris du site __DOMAINE__</div>
+<header><div class="wrap"><a class="brand" href="#"><span id="hdMark"></span><span id="hdNom"></span></a>
+<nav><a href="#outil">Votre projet</a><a href="#services">Services</a><a href="#urgence">Urgence</a><a href="#devis">Contact</a></nav>
+<a class="btn hot" href="#devis">Devis</a></div></header>
+<section class="hero"><div class="wrap"><div>
+<span class="pill" id="pill"></span><h1><span id="h1a"></span><br><span class="grad" id="rot"></span></h1>
+<p class="lead" id="lead"></p><div class="ctas"><a class="btn hot" href="#outil">Mon projet en 3 clics →</a><a class="btn line" id="telBtn"></a></div></div>
+<div class="card3d" id="heroArt"></div></div></section>
+<section id="outil"><div class="wrap"><div class="studio">
+<div class="kick">Outil interactif · exclusivité du nouveau site</div><h2>Votre projet en 3 clics.</h2>
+<p class="sub">Le visiteur choisit sa prestation, son type de travaux et son délai : sa demande vous arrive déjà remplie.</p>
+<div class="sgrid"><div><label class="t">1 · PRESTATION</label><div class="chips" id="c1"></div><label class="t">2 · TYPE DE TRAVAUX</label><div class="chips" id="c2"></div><label class="t">3 · DÉLAI</label><div class="chips" id="c3"></div></div>
+<div class="res" id="res"></div></div></div></div></section>
+<section id="services" style="padding-top:0"><div class="wrap"><div class="kick">Nos services</div><h2 id="svcT"></h2><div class="grid" id="svc"></div></div></section>
+<section id="urgence" style="padding-top:0"><div class="wrap"><div class="kick">Assistant urgence · nouveau</div><h2>Un souci ? Les bons réflexes d'abord.</h2>
+<p class="sub">Le visiteur choisit ce qu'il constate : il voit quoi faire sans danger, puis vous envoie une demande précise.</p>
+<div class="sgrid" style="margin-top:24px"><div><div class="chips" id="sym"></div></div><div class="diag" id="diag"></div></div></div></section>
+<section id="identite" style="padding-top:0"><div class="wrap"><div class="kick">Proposition · nouvelle identité</div><h2>Un logo à votre image.</h2>
+<p class="sub">Proposition protégée : elle reste la propriété de __MARQUE__ jusqu'à la commande.</p>
+<div class="idt"><div class="lg"><div class="wm"></div><span class="logo"></span></div><div class="lg dark"><div class="wm"></div><span class="logo"></span></div></div></div></section>
+<section id="zone" style="padding-top:0"><div class="wrap zone"><div><div class="kick">Zone d'intervention</div><h2 id="zT"></h2><div class="towns" id="towns"></div></div>
+<div class="tc"><b>Pensé pour le téléphone</b>Un bouton d'appel toujours visible, des pages par ville pour Google, et un formulaire qui arrive déjà rempli.</div></div></section>
+<section id="devis" style="padding-top:0"><div class="wrap devis"><div><div class="kick">Contact & devis</div><h2>Parlons de votre projet.</h2>
+<p class="sub" id="coord"></p></div>
+<form onsubmit="event.preventDefault();this.querySelector('button').textContent='Démo : demande prête ✓'">
+<label>Nom<input placeholder="Votre nom"></label><label>Téléphone<input placeholder="06 …"></label>
+<label>Prestation<select id="fp"></select></label><label>Votre projet<textarea id="fm" rows="4"></textarea></label>
+<button class="btn hot">Envoyer ma demande →</button></form></div></section>
+<footer><div class="wrap"><span id="foot"></span><span>Maquette réalisée par __NOM_AUTEUR__ · __MARQUE__ · __TEL_AUTEUR__</span></div></footer>
+<a class="fab" id="fab">✆</a>
+<script>
+const D=__DONNEES__;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+document.documentElement.style.setProperty('--acc',D.c1);document.documentElement.style.setProperty('--acc2',D.c2);
+const ini=D.nom.replace(/[^A-Za-zÀ-ÿ ]/g,' ').split(/\s+/).filter(w=>w.length>1&&!/^(sarl|sas|eurl|ets|les|des|et|de|du|la|le)$/i.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join('')||D.nom[0];
+const MARK=`<svg viewBox="0 0 140 140"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${D.c2}"/><stop offset="1" stop-color="${D.c1}"/></linearGradient></defs><rect width="140" height="140" rx="34" fill="#111827"/><circle cx="70" cy="70" r="48" fill="none" stroke="url(#g)" stroke-width="6"/><text x="70" y="86" text-anchor="middle" font-family="Arial" font-weight="900" font-size="${ini.length>1?46:58}" fill="#fff">${ini}</text></svg>`;
+$('#hdMark').innerHTML=MARK;$('#hdNom').innerHTML=`${D.nom}<small>${(D.ville||'').toUpperCase()}</small>`;
+const court=D.nom.length>16?D.nom.slice(0,16)+'…':D.nom;
+$$('.logo').forEach(e=>e.innerHTML=`<svg viewBox="0 0 560 200"><g transform="translate(20,30)">${MARK.replace('<svg ','<svg width="140" height="140" ')}</g><text x="186" y="110" font-family="Arial" font-weight="900" font-size="${court.length>10?44:62}" fill="currentColor">${court}</text><text x="190" y="146" font-family="Arial" font-weight="800" font-size="14" letter-spacing="4" fill="${D.c1}">${D.metier.toUpperCase()}</text></svg>`);
+$$('.wm').forEach(w=>w.textContent='__MARQUE_MAJ__ · PROPOSITION '.repeat(60));
+$('#pill').textContent=[D.ville,'Votre artisan'].filter(Boolean).join(' · ').toUpperCase();
+$('#h1a').textContent=D.accroche;let wi=0;$('#rot').textContent=D.mots[0];setInterval(()=>{wi=(wi+1)%D.mots.length;$('#rot').textContent=D.mots[wi]},2300);
+$('#lead').textContent=D.lead;
+if(D.tel){$('#telBtn').textContent='☎ '+D.tel;$('#telBtn').href='tel:'+D.tel.replace(/\D/g,'');$('#fab').href='tel:'+D.tel.replace(/\D/g,'')}else{$('#telBtn').textContent='Nous écrire';$('#telBtn').href='#devis'}
+$('#heroArt').innerHTML=D.art;
+const S={a:0,b:0,c:1};
+function chips(id,arr,k,f){$(id).innerHTML='';arr.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;if(S[k]==i)b.classList.add('on');b.onclick=()=>{S[k]=i;f()};$(id).appendChild(b)})}
+$('#fp').innerHTML=D.outil.a.concat(['Dépannage / urgence']).map(o=>`<option>${o}</option>`).join('');
+function outil(){chips('#c1',D.outil.a,'a',outil);chips('#c2',D.outil.b,'b',outil);chips('#c3',['Urgent','Dans le mois','À planifier'],'c',outil);
+ const t=`${D.outil.a[S.a]} · ${D.outil.b[S.b].toLowerCase()}`;
+ $('#res').innerHTML=`<div class="kick">Votre demande</div><h3>${t}</h3><p>Délai : ${['urgent','dans le mois','à planifier'][S.c]}. Aucun prix n'est affiché : l'entreprise vous rappelle avec un devis adapté.</p><a class="btn hot" style="margin-top:16px" href="#devis" id="go">Recevoir mon devis →</a>`;
+ $('#go').onclick=()=>{$('#fp').value=D.outil.a[S.a];$('#fm').value=`Demande issue de l'outil : ${t}, délai : ${['urgent','dans le mois','à planifier'][S.c]}.`}}
+outil();
+$('#svcT').textContent=D.svcTitre;$('#svc').innerHTML=D.services.map((s,i)=>`<div class="tc"><i>${i+1}</i><b>${s[0]}</b>${s[1]}</div>`).join('');
+const U={k:0};function urg(){$('#sym').innerHTML='';D.urgence.forEach((u,i)=>{const b=document.createElement('button');b.textContent=u[0];if(U.k==i)b.classList.add('on');b.onclick=()=>{U.k=i;urg()};$('#sym').appendChild(b)});
+ const u=D.urgence[U.k];$('#diag').innerHTML=`<div class="kick">À faire tout de suite</div><h3 style="font-size:22px;margin:8px 0">${u[0]}</h3><p>${u[1]}</p><div class="warn">⚠️ ${D.securite}</div><a class="btn hot" style="margin-top:16px" href="#devis" id="go2">Demander une intervention →</a>`;
+ $('#go2').onclick=()=>{$('#fp').value='Dépannage / urgence';$('#fm').value=`Demande issue de l'assistant : ${u[0].toLowerCase()}.`}}
+urg();
+$('#zT').textContent=D.ville?`Depuis ${D.ville}.`:'Près de chez vous.';$('#towns').innerHTML=D.villes.map(v=>`<span>${v}</span>`).join('');
+$('#coord').innerHTML=[D.tel,D.email,D.adresse].filter(Boolean).join('<br>');
+$('#foot').innerHTML=`<b>${D.nom}</b>${D.ville?' · '+D.ville:''}${D.tel?' · '+D.tel:''}`;
+</script></body></html>

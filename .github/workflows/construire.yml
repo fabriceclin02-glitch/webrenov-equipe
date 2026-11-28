@@ -23,9 +23,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -v
+      - run: python tests/essai_installation.py
+      - run: python tests/essai_equipe.py
+      - run: python tests/essai_discussions.py
+      - run: python tests/essai_comptabilite.py
       - id: v
-        run: echo "version=$(python -c 'import equipe_app; print(equipe_app.__version__)')" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
 
   windows:
     needs: tests
@@ -106,50 +109,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: sortie/* }
 
-  android:
-    needs: tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: "17" }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.9" }
-      - run: gradle -p android assembleDebug --no-daemon
-      - run: |
-          mkdir -p sortie
-          cp android/app/build/outputs/apk/debug/app-debug.apk sortie/WebRenovEquipe-Android-pilotage.apk
-          "$ANDROID_HOME"/build-tools/*/apksigner verify sortie/WebRenovEquipe-Android-pilotage.apk 2>/dev/null || \
-            "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner" verify sortie/WebRenovEquipe-Android-pilotage.apk
-      - uses: actions/upload-artifact@v4
-        with: { name: android, path: sortie/* }
-
-  video:
-    needs: tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
-      - run: pip install pillow edge-tts
-      - run: python video/rendre_video.py sortie
-      - run: |
-          test "$(stat -c%s sortie/presentation.mp4)" -lt 31457280
-          ffprobe -v error -show_entries format=duration -show_entries stream=codec_name,width,height -of default=noprint_wrappers=1 sortie/presentation.mp4
-      - uses: actions/upload-artifact@v4
-        with: { name: video, path: sortie/* }
-
   publier:
-    needs: [tests, windows, macos, linux, android]
+    needs: [tests, windows, macos, linux]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { pattern: "{windows,macos-*,linux,android}", path: fichiers, merge-multiple: true }
+        with: { pattern: "{windows,macos-*,linux}", path: fichiers, merge-multiple: true }
       - run: cd fichiers && sha256sum WebRenovEquipe-* > SHA256SUMS.txt && ls -l
       - name: Publier la version
         env:
@@ -160,16 +127,14 @@ jobs:
           gh release upload "$V" fichiers/* --clobber
 
   site:
-    needs: [publier, video]
+    needs: [publier]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: video, path: video-rendue }
       - name: Mettre le site en ligne (branche gh-pages)
         run: |
-          mkdir -p public && cp -R site/. public/ && cp video-rendue/presentation.mp4 video-rendue/affiche.jpg public/
+          mkdir -p public && cp -R site/. public/
           sed -i "s#__DEPOT__#${GITHUB_REPOSITORY}#g" public/index.html
           touch public/.nojekyll
           cd public
