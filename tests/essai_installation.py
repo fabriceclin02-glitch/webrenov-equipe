@@ -68,8 +68,8 @@ ok(code == 200 and not reglages.manques(), "le nouvel utilisateur enregistre ses
 c = config()
 import datetime as dt
 from equipe import formules, outils, studio
-ok(formules.jours_d_essai_restants() == 30 and formules.limites(c) == (10, 20), "30 jours gratuits à l'installation, 10 envois par jour au plus")
-ok(not formules.ouvert(c, dt.date.today() + dt.timedelta(days=30)) and formules.ouvert(c, dt.date.today() + dt.timedelta(days=29)), "l'essai se termine au bout de 30 jours")
+ok(formules.jours_d_essai_restants() == 3 and formules.limites(c) == (10, 20), "3 jours gratuits à l'installation, 10 envois par jour au plus")
+ok(not formules.ouvert(c, dt.date.today() + dt.timedelta(days=3)) and formules.ouvert(c, dt.date.today() + dt.timedelta(days=2)), "l'essai se termine au bout de 3 jours")
 ok([v_[3] for v_ in formules.FORMULES.values()] == ["9,90 € par mois", "19,90 € par mois"], "à partir de 9,90 € par mois, illimité à 19,90 €")
 ok(appel("/api/reglages/enregistrer", {"formule": {"niveau": "illimite"}})[0] == 400, "l'illimité n'est pas ouvert sans paiement")
 L = json.loads(appel("/api/outils")[1])

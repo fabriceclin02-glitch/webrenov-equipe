@@ -116,7 +116,7 @@ def peut_envoyer(con, c, r):
         return False, "hors horaires d'envoi"
     par_jour, ecart = formules.limites(c)
     if not formules.ouvert(c):
-        return False, "les 30 jours gratuits sont terminés : abonnement à partir de 9,90 € par mois (paiement bientôt disponible)"
+        return False, "les 3 jours gratuits sont terminés : abonnement à partir de 9,90 € par mois (paiement bientôt disponible)"
     if envoyes_aujourdhui(con) >= par_jour:
         return False, "maximum du jour atteint"
     dernier = con.execute("SELECT MAX(envoye_le) FROM prospects").fetchone()[0]

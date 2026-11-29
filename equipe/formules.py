@@ -1,12 +1,12 @@
-"""L'abonnement : 30 jours gratuits à l'installation, puis 9,90 € ou 19,90 € par mois.
+"""L'abonnement : 3 jours gratuits à l'installation, puis 9,90 € ou 19,90 € par mois.
 
-Le paiement n'est pas encore relié. Après les 30 jours, les envois s'arrêtent (le reste du logiciel continue). Le propriétaire du
+Le paiement n'est pas encore relié. Après les 3 jours, les envois s'arrêtent (le reste du logiciel continue). Le propriétaire du
 logiciel ([formule] proprietaire = oui dans son config.ini privé) n'a pas de limite de durée et choisit sa formule.
 """
 import datetime as dt, json
 from .base import DATA, config
 
-DUREE_ESSAI = 30
+DUREE_ESSAI = 3
 # clé : (nom affiché, envois par jour au plus, minutes minimum entre deux envois, prix affiché)
 FORMULES = {"standard": ("10 envois par jour", 10, 20, "9,90 € par mois"),
             "illimite": ("Envois illimités", 400, 3, "19,90 € par mois")}     # 400 : sous le plafond que Gmail impose lui-même

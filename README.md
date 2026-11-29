@@ -9,8 +9,8 @@ envois avec **votre** Gmail, suivi des réponses, projets et paiements.
 3. Fermer la fenêtre n'arrête pas les agents. « Quitter le logiciel » les arrête. Sous Windows, l'installateur propose de les démarrer avec Windows.
 
 ## Abonnement
-30 jours gratuits à l'installation, puis à partir de 9,90 € par mois (10 envois par jour) ou 19,90 € par mois (illimité, 400 par jour au plus,
-sous la limite de Gmail). Le paiement n'est pas encore relié : après les 30 jours, les envois s'arrêtent, le reste continue.
+3 jours gratuits à l'installation, puis à partir de 9,90 € par mois (10 envois par jour) ou 19,90 € par mois (illimité, 400 par jour au plus,
+sous la limite de Gmail). Le paiement n'est pas encore relié : après les 3 jours, les envois s'arrêtent, le reste continue.
 
 ## Clipia, voix et boîte à outils
 Dans « Réglages » : choisissez le modèle gratuit de Clipia (Ollama sur votre ordinateur, ou un service en ligne avec votre clé), testez la voix
