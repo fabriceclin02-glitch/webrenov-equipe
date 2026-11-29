@@ -2,6 +2,7 @@
 import datetime as dt, json, re, threading, time, traceback
 from .base import db, journal, maintenant, lire_json
 from . import chef, clipia, expediteur, projets
+from . import pilote
 from .projets import plat
 
 def base():
@@ -81,6 +82,8 @@ def executer_routine(r):
         if re.search(r"synchronis.*paiement|paiements?.*synchronis", plat(ordre)):
             from . import compta
             ordre_traite = compta.synchroniser()["bilan"]
+        elif pilote.est_un_ordre(ordre):
+            ordre_traite = demander_a_atlas(agent, ordre)
         else:
             ordre_traite = None
         rep = ordre_traite or clipia.comprendre(ordre) or clipia.comprendre(f"{ordre} {nom}")
@@ -154,13 +157,77 @@ def decider(n, oui):
     if not oui:
         poster(a["agent"], "agent", "C'est noté, je ne le fais pas.")
         return
-    if a["action"] == "activer_envois":
+    if a["action"] == "pilotage_une_fois":
+        if pilote.autorise():
+            lancer_pilotage(a["cible"])
+        else:
+            poster("atlas", "agent", "Je n'ai pas la main : dis-moi d'abord « prends le contrôle ».")
+    elif a["action"] == "pilotage":
+        pilote.autoriser(True)
+        poster(a["agent"], "agent", "C'est fait, j'ai la main. " + pilote.MODE_D_EMPLOI)
+        if a["cible"]:
+            lancer_pilotage(a["cible"])
+    elif a["action"] == "activer_envois":
         A = chef.charger(); A["paul"]["reglages"]["pause"] = False; chef.sauver(A)
         journal("paul", "Envois activés avec ton accord.", action="reglage")
         poster(a["agent"], "agent", "Les envois sont activés, au rythme de votre formule. Dis « mets les envois en pause » pour les arrêter.")
     elif a["action"] == "relancer":
         ok, message = expediteur.relancer(a["cible"])
         poster(a["agent"], "agent", ("C'est fait : " if ok else "Je n'ai pas pu : ") + message + ".")
+
+# ─── Atlas aux commandes du PC ──────────────────────────────────────────────
+
+def nom_de(fil):
+    if fil == "clipia":
+        return "Clipia"
+    return chef.charger().get(fil, {}).get("nom", "un agent")
+
+def lancer_pilotage(texte, demandeur="atlas"):
+    """Atlas exécute, puis rend compte à lui-même et à celui qui a demandé."""
+    def travail():
+        bilan = pilote.executer(texte)
+        poster("atlas", "agent", bilan)
+        if demandeur != "atlas":
+            poster(demandeur, "agent", "Atlas a répondu : " + bilan)
+    threading.Thread(target=travail, daemon=True).start()
+
+def message_au_pilote(texte, demandeur="atlas"):
+    """Appelé UNIQUEMENT par le serveur, pour un message que le propriétaire écrit ou dit lui-même à un agent.
+    Seul Atlas touche au PC : les autres lui transmettent. Renvoie True s'il s'agissait du PC."""
+    texte = (texte or "").strip()[:2000]
+    quoi = pilote.demande_de_controle(texte)
+    if quoi != "retirer" and quoi != "donner" and not pilote.est_un_ordre(texte):
+        return False
+    if demandeur != "atlas":
+        poster(demandeur, "moi", texte)
+        poster(demandeur, "agent", "Je n'ai pas accès au PC : seul Atlas l'a. Je lui transmets ta demande.")
+        poster("atlas", "agent", f"{nom_de(demandeur)} me demande : « {texte} »")
+    else:
+        poster("atlas", "moi", texte)
+    def repondre(m):
+        poster("atlas", "agent", m)
+        if demandeur != "atlas":
+            poster(demandeur, "agent", "Atlas a répondu : " + m)
+    if quoi == "retirer":
+        pilote.autoriser(False); repondre("C'est fait : je n'ai plus la main sur ta souris ni sur ton clavier.")
+    elif not pilote.DISPONIBLE:
+        repondre("Le pilotage de la souris et du clavier n'existe que sous Windows pour l'instant.")
+    elif not pilote.autorise():
+        creer_accord("atlas", pilote.QUESTION, "pilotage", "" if quoi == "donner" else texte)
+        repondre("J'ai besoin de ton accord : ouvre ma conversation et réponds avec la carte.")
+    elif quoi == "donner":
+        repondre("J'ai déjà la main. " + pilote.MODE_D_EMPLOI)
+    else:
+        lancer_pilotage(texte, demandeur)
+    return True
+
+def demander_a_atlas(agent, ordre):
+    """Une demande qu'un agent fait de lui-même (routine programmée) : Atlas attend le clic du propriétaire."""
+    qui = nom_de(agent)
+    if not any(x["cible"] == ordre for x in _lire("SELECT cible FROM accords WHERE etat='attente' AND action='pilotage_une_fois'")):
+        creer_accord("atlas", f"{qui} demande à Atlas d'exécuter sur ton PC : « {ordre} ». Le faire maintenant ?", "pilotage_une_fois", ordre)
+        poster("atlas", "agent", f"{qui} me demande : « {ordre} ». J'attends ton accord sur la carte.")
+    return "J'ai demandé à Atlas ; il attend ton accord dans sa conversation."
 
 # ─── Les conversations ───────────────────────────────────────────────────────
 

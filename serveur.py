@@ -4,7 +4,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from equipe.base import DATA, DOSSIERS, RACINE, db, lire_json, internet_ok, dans_les_horaires, config, journal, reprendre_deja_contactes
-from equipe import bureau, chef, clipia, compta, expediteur, ia, outils, projets, reglages, studio
+from equipe import bureau, chef, clipia, compta, expediteur, ia, outils, pilote, projets, reglages, studio
 
 PORT = int(os.environ.get("WEBRENOV_PORT", "8766"))
 _veille = {}
@@ -117,7 +117,10 @@ class H(BaseHTTPRequestHandler):
                 # les pages créées à partir du contenu d'autres sites sont isolées du tableau de bord ;
                 # les logiciels du studio (écrits par nous) gardent leur enregistrement local
                 isole = typ == "text/html" and not (u.path == "/creation" and f.name.startswith("logiciel-"))
-                return self.envoyer(200, f.read_bytes(), typ, [("Content-Security-Policy", "sandbox allow-scripts allow-popups")] if isole else [])
+                # les logiciels du studio gardent leur enregistrement local mais ne peuvent ni appeler le tableau de bord ni ouvrir de fenêtre
+                regle = ("sandbox allow-scripts allow-popups" if isole else
+                         "sandbox allow-scripts allow-same-origin allow-modals allow-downloads allow-forms; connect-src 'none'; frame-src 'none'; form-action 'none'")
+                return self.envoyer(200, f.read_bytes(), typ, [("Content-Security-Policy", regle)] if typ == "text/html" else [])
             return self.envoyer(404, {"erreur": "fichier introuvable"})
         self.envoyer(404, {"erreur": "inconnu"})
 
@@ -167,11 +170,15 @@ class H(BaseHTTPRequestHandler):
     def action(self, parts, d):
         nom = parts[0] if parts else ""
         if nom == "clipia":
+            if bureau.message_au_pilote(d["texte"], "clipia"):
+                return {"reponse": "Je transmets à Atlas, le seul qui touche au PC."}
             return {"reponse": clipia.repondre("clipia", d["texte"])}
         if nom == "agent" and len(parts) == 3:
             k = parts[1]; A = chef.charger()
             if k == "clipia" and parts[2] == "message":
-                bureau.dire(k, d["texte"]); return {"ok": True}
+                if not bureau.message_au_pilote(d["texte"], "clipia"):
+                    bureau.dire(k, d["texte"])
+                return {"ok": True}
             if k not in A:
                 raise ValueError("agent inconnu")
             if parts[2] == "config":
@@ -181,7 +188,10 @@ class H(BaseHTTPRequestHandler):
                         A[k]["reglages"][cle] = bool(v) if isinstance(A[k]["reglages"][cle], bool) else type(A[k]["reglages"][cle])(v)
                 chef.sauver(A); return {"ok": True}
             if parts[2] == "message":
-                bureau.dire(k, d["texte"]); return {"ok": True}
+                # seul chemin direct vers le PC : ce que le propriétaire écrit ou dit ; seul Atlas exécute
+                if not bureau.message_au_pilote(d["texte"], k):
+                    bureau.dire(k, d["texte"])
+                return {"ok": True}
         if nom == "reglages" and len(parts) == 2:
             if parts[1] == "enregistrer":
                 reglages.enregistrer(d); _veille.clear(); return {"ok": True}
@@ -206,7 +216,14 @@ class H(BaseHTTPRequestHandler):
             return self.compta(parts[1], d)
         if nom == "groupe":
             if len(parts) == 3:
-                bureau.dire_au_groupe(int(parts[1]), d["texte"]); return {"ok": True}
+                texte = str(d["texte"]).replace("@tous", "").strip()
+                if pilote.est_un_ordre(texte):
+                    bureau.poster(f"groupe:{int(parts[1])}", "moi", d["texte"])
+                    bureau.poster(f"groupe:{int(parts[1])}", "atlas", "C'est pour moi : je suis le seul à toucher au PC. Je réponds dans ma conversation.")
+                    bureau.message_au_pilote(texte)
+                else:
+                    bureau.dire_au_groupe(int(parts[1]), d["texte"])
+                return {"ok": True}
             return {"id": bureau.creer_groupe(d.get("nom", ""), d["membres"])}
         if nom == "routine":
             if len(parts) == 3:

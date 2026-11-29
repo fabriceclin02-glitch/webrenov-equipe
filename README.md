@@ -12,6 +12,19 @@ envois avec **votre** Gmail, suivi des réponses, projets et paiements.
 3 jours gratuits à l'installation, puis à partir de 9,90 € par mois (10 envois par jour) ou 19,90 € par mois (illimité, 400 par jour au plus,
 sous la limite de Gmail). Le paiement n'est pas encore relié : après les 3 jours, les envois s'arrêtent, le reste continue.
 
+## Atlas pilote le PC (Windows)
+
+Désactivé à l'installation. Écrivez à Atlas « prends le contrôle », puis acceptez la carte.
+
+Exemples : « ouvre Google, tape YouTube, lance YouTube et cherche la création de l'IA sur YouTube », « ouvre le bloc-notes et écris Bonjour », « appuie sur ctrl+s », « rends la main ».
+
+- **Un seul agent** touche au PC. Les autres lui transmettent vos demandes. Une routine programmée attend votre clic.
+- **Seuls vos messages** le déclenchent : jamais un e-mail reçu, un site visité ou l'IA locale.
+- **Arrêt immédiat** : touche Échap, souris dans le coin en haut à gauche, ou « Tout arrêter ».
+- Atlas exécute des ordres ; il **ne voit pas l'écran** et ne décide pas seul où cliquer. Pour cliquer, donnez la position.
+- Il s'arrête s'il voit une autre fenêtre passer devant pendant qu'il écrit. Les fenêtres de connexion, de consentement ou de vérification restent à vous.
+- Dans le navigateur, il ouvre votre dernier profil utilisé.
+
 ## Clipia, voix et boîte à outils
 Dans « Réglages » : choisissez le modèle gratuit de Clipia (Ollama sur votre ordinateur, ou un service en ligne avec votre clé), testez la voix
 et le micro, et installez au choix des outils libres (GIMP, Inkscape, Krita, Blender, Kdenlive, Shotcut, OBS, Audacity, FFmpeg, LibreOffice,

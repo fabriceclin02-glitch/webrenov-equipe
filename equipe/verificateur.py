@@ -23,7 +23,18 @@ def famille_par_mots(texte):
     t = texte.lower()
     scores = {f: sum(t.count(m) for m in mots) for f, mots in FAMILLES.items()}
     f, s = max(scores.items(), key=lambda x: x[1])
-    return f if s else "autre"
+    return f if s >= 2 else "autre"       # un seul mot isolé (« façade », « store ») ne fait pas un métier
+
+TITRES_VIDES = re.compile(r"^(home|homepage|accueil|bienvenue|welcome|index|page d.accueil|site officiel|contact|mon site|untitled)\b", re.I)
+
+def nom_entreprise(soup, titre, domaine):
+    """Le nom affiché par le site ; jamais « Home » ou « Accueil »."""
+    og = soup.find("meta", attrs={"property": "og:site_name"})
+    for c in ([og.get("content", "")] if og else []) + re.split(r"\s+[|\-–—:]\s+", titre):
+        c = c.strip()[:60]
+        if len(c) > 2 and not TITRES_VIDES.match(c):
+            return c
+    return domaine.split(".")[0].replace("-", " ").title()
 
 def famille_par_ia(texte):
     """Demande à l'IA locale ; réponse acceptée seulement si elle est dans la liste."""
@@ -106,13 +117,15 @@ def verifier(con, p):
     tels = TEL.findall(texte)
     cp = CP.search(texte)
     titre = (soup.title.get_text(strip=True) if soup.title else dom)
-    nom = re.split(r"\s[|\-–—:]\s", titre)[0].strip()[:60] or dom
+    nom = nom_entreprise(soup, titre, dom)
     services = []
     for h in soup.select("h2, h3, nav a"):
         t = h.get_text(" ", strip=True)
         if 3 < len(t) < 45 and t.lower() not in ("accueil", "contact", "menu", "nous contacter") and t not in services:
             services.append(t)
-    fam = famille_par_ia(texte) or famille_par_mots(texte)
+    fam = famille_par_mots(texte)          # compté sur les mots du site : la petite IA locale se trompait de métier
+    if fam == "autre":
+        return "rejete", "pas un métier du bâtiment : la maquette ne lui conviendrait pas"
     infos = {"titre": titre, "services": services[:8], "intro": texte[:600]}
     con.execute("""UPDATE prospects SET nom=?, email=?, tel=?, ville=?, famille=?, infos=?, defauts=?, etat='verifie', raison=NULL
                    WHERE url=?""", (nom, email, tels[0] if tels else "", (cp.group(2).strip().title() if cp else ""),
@@ -120,7 +133,7 @@ def verifier(con, p):
     con.commit()
     return "verifie", f"{nom} · {email} · {len(defauts)} défaut(s)"
 
-def tourner(max_sites=6):
+def tourner(max_sites=25):
     con = db()
     if not internet_ok():
         journal("Inès", "Pas d'Internet : vérifications en attente.")

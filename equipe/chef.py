@@ -9,16 +9,16 @@ AGENTS = {
      reglages=dict(actif=True)),
  "margaux": dict(nom="Margaux", role="Cheffe d'équipe", couleur="#8b5cf6", visage=2,
      mission="J'organise le travail de l'équipe, je lance les cycles et je fais le point avec toi.",
-     reglages=dict(actif=True, cycle_minutes=30)),
+     reglages=dict(actif=True, cycle_minutes=10)),
  "hugo": dict(nom="Hugo", role="Prospecteur", couleur="#0ea5e9", visage=0,
      mission="Je cherche des entreprises locales qui ont un site à moderniser.",
-     reglages=dict(actif=True, metiers="", villes="", max_nouveaux=6)),
+     reglages=dict(actif=True, metiers="", villes="", max_nouveaux=25)),
  "ines": dict(nom="Inès", role="Vérificatrice", couleur="#ec4899", visage=1,
      mission="Je lis chaque site : e-mail publié par l'entreprise, vrais défauts, métier. J'écarte tout ce qui n'est pas sûr.",
-     reglages=dict(actif=True, max_sites=6)),
+     reglages=dict(actif=True, max_sites=25)),
  "leo": dict(nom="Léo", role="Créateur de maquettes", couleur="#f97316", visage=3,
      mission="Je fabrique la maquette interactive : outil 3 clics, assistant urgence, logo, version mobile.",
-     reglages=dict(actif=True, couleur1="", couleur2="", max_par_cycle=2)),
+     reglages=dict(actif=True, couleur1="", couleur2="", max_par_cycle=6)),
  "nina": dict(nom="Nina", role="Vidéaste", couleur="#22c55e", visage=4,
      mission="Je filme chaque maquette et j'ajoute la voix off française. Je peux aussi préparer un tournage OpenMontage.",
      reglages=dict(actif=True, voix="ff_siwis", vitesse=1.05, moteur="interne", openmontage_dossier="")),
@@ -102,7 +102,9 @@ def envoyer_si_possible():
     finally:
         _envoi.release()
 
-def cycle(force=False):
+RESERVE = 30            # Hugo continue de chercher tant qu'il y a moins de 30 dossiers en cours
+
+def cycle(force=False, lieu=None):
     if arrete():
         return "tout est arrêté"
     if not VERROU.acquire(blocking=False):
@@ -117,12 +119,12 @@ def cycle(force=False):
             executer_missions(A)
         etapes = [("camille", lambda: suivi.tourner(R("camille")) if dans_les_horaires() or force else 0),
                   ("paul", envoyer_si_possible)]
-        pret = con.execute("SELECT COUNT(*) FROM prospects WHERE etat IN ('pret','maquette','verifie')").fetchone()[0]
-        if pret < 2:
-            etapes.append(("hugo", lambda: prospecteur.tourner(R("hugo"), int(R("hugo")["max_nouveaux"]))))
+        en_cours = con.execute("SELECT COUNT(*) FROM prospects WHERE etat IN ('trouve','verifie','maquette','pret')").fetchone()[0]
+        if lieu or en_cours < RESERVE:
+            etapes.append(("hugo", lambda: prospecteur.tourner(R("hugo"), int(R("hugo")["max_nouveaux"]), lieu)))
         etapes += [("ines", lambda: verificateur.tourner(int(R("ines")["max_sites"]))),
                    ("leo", lambda: createur.tourner(R("leo"), int(R("leo")["max_par_cycle"]))),
-                   ("nina", lambda: videaste.tourner(R("nina")))]
+                   ("nina", lambda: videaste.tourner(R("nina"), 3))]
         for k, f in etapes:
             if arrete() or not R(k)["actif"]:
                 continue
