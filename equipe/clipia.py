@@ -144,7 +144,7 @@ def demande_navigateur(t):
 
 def invente_une_action(reponse):
     """La petite IA locale annonce parfois des actions qu'elle ne peut pas faire."""
-    return bool(re.search(r"\bje (vais|viens de|lance|demarre|commence|cherche|envoie|contacte|m'occupe|vous demande|te demande|transmets)\b|\bj'ai (lance|envoye|cherche|trouve|contacte|demande|transmis|fait)\b|\bje suis en train\b|\bje (le |la |les )?ferai\b",
+    return bool(re.search(r"\bje (ferme|ouvre|clique|tape|bouge|deplace|prends|m'en charge)\b|\bj'(ouvre|envoie|execute)\b|\bje (vais|viens de|lance|demarre|commence|cherche|envoie|contacte|m'occupe|vous demande|te demande|transmets)\b|\bj'ai (lance|envoye|cherche|trouve|contacte|demande|transmis|fait)\b|\bje suis en train\b|\bje (le |la |les )?ferai\b",
                           plat(reponse).replace("’", "'")))
 
 def repondre(k, texte):
@@ -175,6 +175,13 @@ def repondre(k, texte):
             rep = comprendre(texte)                   # le prénom ne doit pas se coller au nom d'une entreprise
         else:
             rep = comprendre(f"que fait {nom}" if re.search(r"ou en es|tu fais quoi|que fais", t) else f"{texte} {nom}")
+    if rep is None and k == "atlas":              # le super agent agit : il ne laisse jamais la petite IA parler à sa place
+        if re.search(r"\bclaude\b", t):
+            rep = ("Je suis un programme installé sur ton PC et je n'appelle pas Claude. C'est Claude qui a écrit mon code. "
+                   "Quand tu m'écris un ordre dans ce logiciel, c'est le logiciel qui l'exécute.")
+        else:
+            rep = ("Je n'ai pas compris cette demande : je n'ai RIEN fait. Écris par exemple « fais bouger ma souris », « ferme la page Google », "
+                   "« ouvre le site exemple.fr », « cherche la création de l'IA sur YouTube », « prospecte » ou « fais le bilan ».")
     if rep is None:
         con = db(); etat = chef.etat_de(k, con) if k in A else bilan(); con.close()
         qui = "Clipia, l'intelligence qui dirige l'équipe" if k == "clipia" else f"{A[k]['nom']}, {A[k]['role']}"

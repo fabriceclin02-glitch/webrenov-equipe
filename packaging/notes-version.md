@@ -1,4 +1,15 @@
-Web Rénov Équipe 2.1.0
+Web Rénov Équipe 2.1.1
+
+Correctif
+- Atlas comprend les phrases courantes : « fais bouger ma souris », « ok ferme la page Google », « lance-moi le site … », « peux-tu ouvrir YouTube s'il te plaît ».
+- Atlas ne fait plus répondre la petite IA locale à sa place : s'il n'a pas compris, il écrit qu'il n'a rien fait.
+- Dans YouTube, si la barre de recherche du site ne répond pas, la recherche passe par la barre d'adresse et Atlas le dit.
+
+Limites connues
+- Atlas ne voit pas l'écran et ne décide pas seul : il exécute des ordres précis.
+- La recherche d'entreprises dépend de services gratuits qui peuvent bloquer, être saturés ou connaître peu d'entreprises dans une zone.
+
+Depuis la 2.1.0
 
 Nouveautés
 - Atlas, le super agent, peut piloter le PC sous Windows : ouvrir vos logiciels, le navigateur, Google et YouTube, écrire dans les barres de recherche, cliquer, bouger la souris.

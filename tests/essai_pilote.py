@@ -20,6 +20,13 @@ for texte, attendu in (
     ("écris « puis ensuite, et voilà » puis appuie sur ctrl+s", [("ecris", "puis ensuite, et voilà"), ("appuie", "sur ctrl+s")]),
     ("déplace la souris au centre puis double-clique", [("deplace", "la souris au centre"), ("double-clique", "")]),
     ("démonstration", [("demonstration", "")]),
+    ("ok donc ferme la page Google", [("ferme", "la page Google")]),
+    ("ok lance-moi le site monsite", [("lance", "le site monsite")]),
+    ("fais bouger ma souris", [("bouge", "ma souris")]),
+    ("peux-tu ouvrir YouTube s'il te plaît", [("ouvre", "YouTube")]),
+    ("je veux que tu fermes l'onglet", [("ferme", "l'onglet")]),
+    ("ne ferme pas la page", []), ("non, ferme pas la page", []),
+    ("tu as dû passer par Claude ou tu l'as fait toi-même", []),
     ("ouvre Google, tape YouTube, lance YouTube et cherche la création de l'IA sur YouTube",
      [("ouvre", "Google"), ("tape", "YouTube"), ("lance", "YouTube"), ("cherche", "la création de l'IA sur YouTube")]),
     ("Hugo, demande à Atlas d'ouvrir YouTube", [("ouvre", "YouTube")]),
@@ -81,5 +88,14 @@ post("/api/agent/atlas/message", {"texte": "ouvre la calculatrice"}); time.sleep
 ok(faits == ["ouvre la calculatrice"], "le propriétaire, lui, est obéi")
 faits.clear(); post("/api/agent/atlas/message", {"texte": "rends la main"}); post("/api/agent/atlas/message", {"texte": "ouvre la calculatrice"}); time.sleep(0.4)
 ok(not pilote.autorise() and not faits, "« rends la main » retire l'accord")
+from equipe import clipia
+appels = []
+ia.demander = lambda *a, **k: appels.append(1) or "Je ferme la page Google."
+for texte in ("non tu le fais tout seul le site monsite", "bonjour", "fais un truc bizarre avec mon écran"):
+    r = clipia.repondre("atlas", texte)
+    ok("RIEN fait" in r and not appels, f"Atlas n'invente rien : « {texte} »")
+ok("n'appelle pas Claude" in clipia.repondre("atlas", "tu as dû passer par Claude ou tu l'as fait toi-même") and not appels, "question sur Claude : réponse vraie et fixe")
+ok(clipia.invente_une_action("Je ferme la page Google.") and clipia.invente_une_action("J'ouvre le site.") and not clipia.invente_une_action("Un site clair aide les artisans."),
+   "chez les autres agents, une action inventée est repérée")
 srv.shutdown()
 print("TOUT EST BON")

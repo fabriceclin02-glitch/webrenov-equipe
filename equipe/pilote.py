@@ -357,19 +357,69 @@ def chercher(quoi, site=None):
 
 
 
+def aller_a(adresse):
+    h = navigateur(); barre_adresse(h, adresse)
+    for _i in range(100):
+        time.sleep(0.25); verifier_arret()
+        t = titre_de_page(titre(h)).strip()
+        if t and t != "about:blank" and not (" " not in t and ("/" in t or t.lower().endswith((".com", ".fr")))):
+            break
+    time.sleep(1.5)
+    return f"j'ai saisi l'adresse {adresse} (page à l'écran : « {titre_de_page(titre(h))} »)"
+
+
+def fermer(reste):
+    """« ferme la page Google » ferme cet onglet ; « ferme le bloc-notes » ferme cette fenêtre (Windows laisse enregistrer)."""
+    global _derniere_fenetre
+    n = plat(reste).strip(" .!?")
+    mot = re.sub(r"\b(la|le|les|l|cette|ce|ma|mon|page|onglet|fenetre|site|web|de|du|d|qui est ouverte?)\b|['’]", " ", n).strip()
+    page = bool(re.search(r"\b(page|onglet|site)\b", n)) or mot in SITES
+    candidates = ([_derniere_fenetre] if _derniere_fenetre and u32.IsWindow(_derniere_fenetre) else []) + _fenetres()
+    if page:
+        h = next((x for x in candidates if est_un_navigateur(x) and (not mot or mot in plat(titre_de_page(titre(x))))), None)
+    elif not mot:
+        h = candidates[0] if _derniere_fenetre and candidates else None
+    else:
+        h = next((x for x in candidates if mot in plat(titre(x)) and "web renov" not in plat(titre(x))), None)
+    if not h:
+        raise Arret(f"je ne vois pas {'de page' if page else 'de fenêtre'} « {mot or 'ouverte par moi'} » à fermer (pour un onglet caché, affiche-le d'abord)")
+    nom = (titre_de_page(titre(h)) if page else titre(h)) or titre(h)
+    if not mettre_devant(h):
+        raise Arret("Windows ne met pas cette fenêtre au premier plan : je ne ferme rien")
+    appuyer([CTRL, ord("W")] if page else [0x12, 0x73])
+    if h == _derniere_fenetre and not u32.IsWindow(h):
+        _derniere_fenetre = None
+    return f"j'ai {'fermé la page' if page else 'demandé la fermeture de'} « {nom[:80]} »"
+
+
 # ─── Les ordres ─────────────────────────────────────────────────────────────
-VERBES = (r"(?:ouvre|ouvrir|lance|lancer|demarre|va sur|aller sur|ecris|ecrire|ecrit|tape|taper|saisis|appuie|presse|double[- ]?clique|clique|clic droit|deplace|bouge|ferme|"
-          r"fais une recherche|faire une recherche|recherche|rechercher|cherche|chercher|demonstration|demo)")
+VERBES = (r"(?:ouvre|ouvrir|lance|lancer|demarre|va sur|aller sur|ecris|ecrire|ecrit|tape|taper|saisis|appuie|appuyer|presse|double[- ]?clique|clique|cliquer|clic droit|"
+          r"deplace|deplacer|bouge|bouger|ferme|fermer|fais une recherche|faire une recherche|recherche|rechercher|cherche|chercher|demonstration|demo)")
 PRENOMS = r"(?:atlas|clipia|margaux|hugo|ines|leo|nina|paul|camille)"
+# ce qu'on dit avant l'ordre lui-même
+POLITESSES = (r"^(?:ok|okay|oui|non|alors|donc|bon|bien|super|parfait|allez|vas[- ]y|maintenant|stp|s['’]il te plait|s['’]il vous plait|merci|et|d['’]accord|"
+              r"peux[- ]tu|tu peux|pourrais[- ]tu|tu pourrais|est[- ]ce que tu (?:peux|pourrais)|je veux que tu|je voudrais que tu|j['’]aimerais que tu|je veux|je te demande de|"
+              r"fais[- ]le|tu vas)(?![a-z])[\s,!.:;-]*")
 
 
 def sans_apostrophe(texte):
-    """Retire « Hugo, », « Atlas : » ou « demande à Atlas de » au début d'un ordre."""
+    """L'ordre sans « ok donc », « Hugo, », « demande à Atlas de », « -moi » ni « s'il te plaît »."""
     s = texte.strip()
-    for motif in (rf"^{PRENOMS}\s*[,:]\s*", rf"^[a-z]{{2,20}}\s*,\s*(?={VERBES}\b)", rf"^(?:{PRENOMS}\s*[,:]?\s*)?(?:demande|dis) a atlas (?:de |d['’]\s*)?", r"^atlas\s+"):
-        m = re.match(motif, plat(s))
-        if m:
-            s = s[m.end():].lstrip()
+    s = re.sub(r"(?i)[\s,]*(?:s['’]il (?:te|vous) pla[iî]t|stp|merci)\s*[.!?]*$", "", s)
+    avant = None
+    while s != avant:
+        avant = s
+        for motif in (rf"^{PRENOMS}\s*[,:]\s*", rf"^[a-z]{{2,20}}\s*,\s*(?={VERBES}\b)", rf"^(?:{PRENOMS}\s*[,:]?\s*)?(?:demande|dis) a atlas (?:de |d['’]\s*)?", r"^atlas\s+", POLITESSES):
+            m = re.match(motif, plat(s))
+            if m and m.end():
+                s = s[m.end():].lstrip()
+    m = re.match(r"fais(?:[- ]moi)?\s+(?=boug|deplac)", plat(s))          # « fais bouger ma souris »
+    if m:
+        s = s[m.end():]
+    s = re.sub(rf"(?i)^([^\s-]+)[- ](?:moi|nous)\b", lambda g: g.group(1) if re.fullmatch(VERBES, plat(g.group(1))) else g.group(0), s)   # « lance-moi »
+    g = re.match(r"(ouvres|lances|fermes|cherches|tapes|bouges|cliques)\b", plat(s))     # « je veux que tu ouvres »
+    if g:
+        s = s[:g.end() - 1] + s[g.end():]
     return s
 
 
@@ -383,7 +433,10 @@ def decouper(texte):
         if not m:
             return []
         verbe = m.group(0); reste = s[m.end():].lstrip(" :")
+        if re.match(r"(?:surtout )?(?:pas|rien)\b", plat(reste)):       # « ferme pas », « touche à rien » : ce n'est pas un ordre
+            return []
         verbe = {"ouvrir": "ouvre", "lancer": "lance", "aller sur": "va sur", "ecrire": "ecris", "ecrit": "ecris", "saisis": "ecris", "taper": "tape",
+                 "fermer": "ferme", "bouger": "bouge", "cliquer": "clique", "deplacer": "deplace", "appuyer": "appuie",
                  "rechercher": "cherche", "recherche": "cherche", "chercher": "cherche", "fais une recherche": "cherche", "faire une recherche": "cherche"}.get(verbe, verbe)
         if verbe in ("ecris", "tape"):
             g = re.match(r"[«\"“]\s*(.*?)\s*[»\"”]", reste, re.S)
@@ -440,6 +493,16 @@ def _une_etape(verbe, reste):
     nom = re.sub(r"^(sur |le site |la page |le )+", "", plat(reste).strip(" .!«»\""))
     if verbe in ("ouvre", "lance", "demarre", "va sur") and nom in SITES:
         return aller_sur(nom)
+    if verbe in ("ouvre", "lance", "demarre", "va sur"):
+        adresse = re.search(r"\b((?:https?://)?[\w-]+(?:\.[\w-]+)*\.(?:com|fr|net|org|io|eu|be|ch)(?:/\S*)?)", reste, re.I)
+        if adresse:
+            return aller_a(adresse.group(1))
+        site = re.match(r"site (?:web |internet )?(?:de |du |des |d['’]\s*)?(.+)$", nom)
+        if site:
+            cible = site.group(1).strip()
+            if cible in SITES:
+                return aller_sur(cible)
+            return chercher(cible, "google") + ". Je ne connais pas l'adresse de ce site et je ne vois pas l'écran : donne-moi son adresse (exemple.fr) pour que je l'ouvre directement"
     if verbe in ("ouvre", "lance", "demarre") and nom in ("chrome", "google chrome", "navigateur", "un navigateur", "edge", "microsoft edge"):
         ouvrir_navigateur()
         return "j'ai ouvert le navigateur"
@@ -483,10 +546,7 @@ def _une_etape(verbe, reste):
             deplacer(x + dx, y + dy, 0.5)
         return "j'ai bougé la souris"
     if verbe == "ferme":
-        if not _derniere_fenetre or not u32.IsWindow(_derniere_fenetre) or not mettre_devant(_derniere_fenetre):
-            raise Arret("je ne ferme que la fenêtre que j'ai ouverte")
-        appuyer([0x12, 0x73]); _derniere_fenetre = None
-        return "j'ai demandé la fermeture (Windows te laisse enregistrer si besoin)"
+        return fermer(reste)
     if verbe in ("demonstration", "demo"):
         return demonstration()
     raise Arret("ordre non compris. " + MODE_D_EMPLOI)

@@ -7,6 +7,10 @@ from equipe.base import DATA, DOSSIERS, RACINE, db, lire_json, internet_ok, dans
 from equipe import bureau, chef, clipia, compta, expediteur, ia, outils, pilote, projets, reglages, studio
 
 PORT = int(os.environ.get("WEBRENOV_PORT", "8766"))
+try:     # la version du code chargée en mémoire : le lanceur la compare avec celle du disque
+    CODE = int(max(f.stat().st_mtime for d in (Path(__file__).resolve().parent, Path(__file__).resolve().parent / "equipe") for f in d.glob("*.py") if f.name != "lanceur.py"))
+except (OSError, ValueError):
+    CODE = 0
 _veille = {}
 
 def en_cache(cle, secondes, fonction):
@@ -78,7 +82,7 @@ class H(BaseHTTPRequestHandler):
             page = {"/": "bureau.html", "/classique": "tableau.html", "/gestion": "gestion.html", "/reglages": "reglages.html"}[u.path]
             return self.envoyer(200, (RACINE / page).read_bytes(), "text/html; charset=utf-8", [("X-Frame-Options", "DENY")])
         if u.path == "/api/ping":
-            return self.envoyer(200, {"application": "webrenov-equipe-8"})
+            return self.envoyer(200, {"application": "webrenov-equipe-8", "code": CODE})
         if u.path == "/api/etat":
             return self.envoyer(200, etat())
         if u.path == "/api/reglages":
