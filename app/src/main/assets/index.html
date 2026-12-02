@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>TempMail</title>
+<style>
+:root{--bleu:#3B82F6;--vert:#10B981;--rouge:#F43F5E;--violet:#8B5CF6;--fond:#0F172A;--carte:rgba(255,255,255,.06);--bord:rgba(255,255,255,.12);--txt:#F1F5F9;--doux:#94A3B8}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);min-height:100vh;
+ background:radial-gradient(circle at 0% 0%,#4C1D95 0%,transparent 45%),radial-gradient(circle at 100% 30%,#1E3A8A 0%,transparent 45%),radial-gradient(circle at 20% 100%,#064E3B 0%,transparent 45%),var(--fond);background-attachment:fixed}
+header{padding:22px 18px 8px;display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--violet),var(--bleu),var(--vert));display:grid;place-items:center;box-shadow:0 6px 18px rgba(139,92,246,.45)}
+.logo svg{width:24px;height:24px}
+h1{font-size:24px;font-weight:800;letter-spacing:-.5px;background:linear-gradient(90deg,#fff,#C4B5FD);-webkit-background-clip:text;color:transparent}
+.sous{font-size:12px;color:var(--doux)}
+main{padding:10px 16px 40px}
+.sel{position:relative;margin:10px 0}
+.sel label{display:block;font-size:12px;color:var(--doux);margin:0 0 6px 4px;text-transform:uppercase;letter-spacing:.8px}
+select,input{width:100%;appearance:none;-webkit-appearance:none;background:var(--carte);border:1px solid var(--bord);color:var(--txt);font-size:16px;padding:14px 44px 14px 16px;border-radius:16px;outline:none}
+select option{background:#1E293B}
+.sel:after{content:"";position:absolute;right:18px;bottom:20px;border:6px solid transparent;border-top-color:#C4B5FD}
+.sel.sans:after{display:none}
+input{padding-right:16px}
+.adresse{margin:16px 0;padding:22px 20px;border-radius:24px;position:relative;overflow:hidden;
+ background:linear-gradient(135deg,#6D28D9 0%,#2563EB 55%,#059669 100%);box-shadow:0 14px 34px rgba(37,99,235,.35)}
+.adresse:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08);right:-70px;top:-90px}
+.adresse .lbl{font-size:13px;opacity:.85;display:flex;align-items:center;gap:8px}
+.point{width:8px;height:8px;border-radius:50%;background:#A7F3D0;box-shadow:0 0 0 0 rgba(167,243,208,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(167,243,208,0)}100%{box-shadow:0 0 0 0 rgba(167,243,208,0)}}
+.adresse .mail{font-size:22px;font-weight:800;margin-top:8px;word-break:break-all;line-height:1.25;position:relative}
+.adresse .info{font-size:12px;opacity:.8;margin-top:8px;position:relative}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grille3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.btn{border:0;color:#fff;font-size:15px;font-weight:700;padding:15px 10px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;
+ box-shadow:0 8px 20px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .12s,filter .12s;font-family:inherit}
+.btn:active{transform:scale(.95);filter:brightness(1.15)}
+.btn svg{width:18px;height:18px;flex:none}
+.b-vert{background:linear-gradient(135deg,#34D399,#059669)}
+.b-rouge{background:linear-gradient(135deg,#FB7185,#E11D48)}
+.b-bleu{background:linear-gradient(135deg,#60A5FA,#2563EB)}
+.b-violet{background:linear-gradient(135deg,#A78BFA,#7C3AED)}
+.b-gris{background:linear-gradient(135deg,#475569,#1E293B)}
+.titre{display:flex;align-items:center;justify-content:space-between;margin:26px 2px 12px}
+.titre h2{font-size:20px;font-weight:800}
+.badge{font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:linear-gradient(135deg,var(--violet),var(--bleu))}
+.vide{text-align:center;padding:34px 20px;border-radius:22px;background:var(--carte);border:1px dashed var(--bord);color:var(--doux);font-size:14px;line-height:1.6}
+.vide .ico{font-size:40px;margin-bottom:8px}
+.msg{display:flex;gap:12px;padding:14px;border-radius:18px;background:var(--carte);border:1px solid var(--bord);margin-bottom:10px;align-items:flex-start}
+.msg:active{background:rgba(255,255,255,.1)}
+.av{width:42px;height:42px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:800;font-size:17px}
+.msg .de{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg .obj{font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg .ext{font-size:13px;color:var(--doux);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.msg .h{font-size:11px;color:var(--doux);flex:none}
+.c{flex:1;min-width:0}
+.nonlu .de:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--vert);margin-right:6px;vertical-align:middle}
+.feuille{position:fixed;inset:0;background:var(--fond);z-index:10;display:none;flex-direction:column}
+.feuille.on{display:flex}
+.feuille .haut{display:flex;align-items:center;gap:12px;padding:16px;background:linear-gradient(135deg,#4C1D95,#1E3A8A)}
+.feuille .haut .btn{padding:10px 14px}
+.feuille .haut b{font-size:17px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.corps{flex:1;overflow:auto;padding:16px}
+.meta{font-size:13px;color:var(--doux);margin-bottom:12px;line-height:1.6}
+iframe{width:100%;min-height:70vh;border:0;border-radius:16px;background:#fff}
+.reg{padding:16px;display:flex;flex-direction:column;gap:14px}
+.note{font-size:13px;color:var(--doux);line-height:1.5}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(120px);background:linear-gradient(135deg,#7C3AED,#2563EB);padding:13px 22px;border-radius:999px;font-weight:700;font-size:14px;transition:transform .3s;z-index:20;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.tourne{animation:tourne 1s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></svg></div>
+  <div><h1>TempMail</h1><div class="sous">Adresses e-mail instantanées</div></div>
+</header>
+<main>
+  <div class="sel"><label>Service</label>
+    <select id="service">
+      <option value="mailtm">Adresse jetable · mail.tm</option>
+      <option value="mailgw">Adresse jetable · mail.gw</option>
+      <option value="guerrilla">Adresse jetable · Guerrilla Mail</option>
+      <option value="gmail">Alias de ma Gmail (@gmail.com)</option>
+    </select>
+  </div>
+  <div class="sel" id="blocDomaine"><label>Domaine</label><select id="domaine"></select></div>
+
+  <div class="adresse">
+    <div class="lbl"><span class="point"></span>Votre adresse</div>
+    <div class="mail" id="mail">Création…</div>
+    <div class="info" id="info"></div>
+  </div>
+
+  <div class="grille">
+    <button class="btn b-vert" id="bCopier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copier</button>
+    <button class="btn b-rouge" id="bNouvelle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nouvelle</button>
+  </div>
+  <div class="grille3">
+    <button class="btn b-violet" id="bEcrire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Écrire</button>
+    <button class="btn b-bleu" id="bActu"><svg id="icoActu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Actualiser</button>
+    <button class="btn b-gris" id="bReglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
+  </div>
+
+  <div class="sel"><label>Format de la prochaine adresse</label>
+    <select id="format">
+      <option value="pn">Style Gmail : julienmartin42</option>
+      <option value="p.n">Avec point : julien.martin</option>
+      <option value="p_n">Avec tiret : julien_martin87</option>
+      <option value="pn_annee">Avec année : julienmartin1994</option>
+      <option value="i.n">Initiale : j.martin</option>
+      <option value="hasard">Au hasard : x7k2mq9a</option>
+    </select>
+  </div>
+
+  <div class="titre"><h2>Boîte de réception</h2><span class="badge" id="nb">0</span></div>
+  <div id="liste"></div>
+</main>
+
+<div class="feuille" id="lecture">
+  <div class="haut"><button class="btn b-gris" id="bFermer">← Retour</button><b id="lTitre"></b></div>
+  <div class="corps"><div class="meta" id="lMeta"></div><div id="lCorps"></div></div>
+</div>
+
+<div class="feuille" id="reglages">
+  <div class="haut"><button class="btn b-gris" id="bFermerR">← Retour</button><b>Réglages</b></div>
+  <div class="reg">
+    <div class="sel sans"><label>Ma vraie adresse Gmail (pour les alias)</label><input id="maGmail" type="email" placeholder="exemple@gmail.com"></div>
+    <p class="note">Mode « Alias de ma Gmail » : l'appli crée des adresses comme <b>exemple+julien.martin@gmail.com</b>. Ce sont de vraies adresses @gmail.com : tout ce qui y est envoyé arrive dans TA boîte Gmail. Le bouton « Ouvrir Gmail » affiche les messages reçus sur cette adresse.</p>
+    <div class="sel"><label>Actualisation automatique</label>
+      <select id="freq"><option value="10">Toutes les 10 secondes</option><option value="15">Toutes les 15 secondes</option><option value="30">Toutes les 30 secondes</option><option value="0">Jamais</option></select>
+    </div>
+    <button class="btn b-violet" id="bSauver">Enregistrer</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const PRENOMS=["julien","lea","lucas","emma","hugo","chloe","louis","manon","nathan","camille","theo","sarah","thomas","ines","maxime","jade","antoine","lina","alexandre","clara","romain","julie","nicolas","marie","kevin","laura","quentin","pauline","florian","oceane","mathis","anais","baptiste","eva","adrien","margaux"];
+const NOMS=["martin","bernard","dubois","thomas","robert","richard","petit","durand","leroy","moreau","simon","laurent","lefebvre","michel","garcia","david","bertrand","roux","vincent","fournier","morel","girard","andre","mercier","dupont","lambert","bonnet","francois","martinez","legrand","garnier","faure","rousseau","blanc","guerin","muller"];
+const GUERRILLA_DOMAINES=["guerrillamail.com","sharklasers.com","grr.la","guerrillamail.net","guerrillamail.org","guerrillamail.de","pokemail.net","spam4.me"];
+const API={mailtm:"https://api.mail.tm",mailgw:"https://api.mail.gw"};
+const COULEURS=[["#8B5CF6","#6D28D9"],["#3B82F6","#1D4ED8"],["#10B981","#047857"],["#F43F5E","#BE123C"],["#F59E0B","#B45309"]];
+
+let etat={};try{etat=JSON.parse(localStorage.getItem("tm")||"{}")}catch(e){}
+etat.service=etat.service||"mailtm";etat.format=etat.format||"pn";etat.freq=etat.freq??15;etat.comptes=etat.comptes||{};etat.domaines=etat.domaines||{};
+function sauver(){try{localStorage.setItem("tm",JSON.stringify(etat))}catch(e){}}
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
+const hasard=a=>a[Math.floor(Math.random()*a.length)];
+const n=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function nomUtilisateur(){const p=hasard(PRENOMS),m=hasard(NOMS);
+  switch(etat.format){case"p.n":return p+"."+m;case"p_n":return p+"_"+m+n(10,99);case"pn_annee":return p+m+n(1970,2004);case"i.n":return p[0]+"."+m+n(1,99);
+  case"hasard":return Math.random().toString(36).slice(2,10);default:return p+m+n(10,99)}}
+
+// --- HTTP : natif dans l'appli (pas de blocage CORS), fetch dans un navigateur
+const attente={};let seq=0;
+window.__rep=(id,code,b64)=>{const f=attente[id];if(!f)return;delete attente[id];
+  let t="";try{t=decodeURIComponent(escape(atob(b64)))}catch(e){t=atob(b64)}f({code,texte:t})};
+function http(methode,url,entetes,corps){
+  if(window.Android&&Android.req)return new Promise(ok=>{const id="r"+(++seq);attente[id]=ok;Android.req(id,methode,url,JSON.stringify(entetes||{}),corps||"")});
+  return fetch(url,{method:methode,headers:entetes,body:corps||undefined}).then(async r=>({code:r.status,texte:await r.text()})).catch(e=>({code:0,texte:String(e)}));
+}
+async function json(methode,url,entetes,corps){const r=await http(methode,url,entetes,corps);let d=null;try{d=JSON.parse(r.texte)}catch(e){}
+  if(r.code<200||r.code>=300){const err=new Error((d&&(d["hydra:description"]||d.message||d.detail))||("Erreur "+r.code+(r.code===0?" (pas de connexion)":"")));err.code=r.code;throw err}return d}
+
+// --- Services
+const S={
+  mailtm:mailtmLike("mailtm"),mailgw:mailtmLike("mailgw"),
+  guerrilla:{
+    async domaines(){return GUERRILLA_DOMAINES},
+    base:"https://api.guerrillamail.com/ajax.php",
+    async appel(p){const q=new URLSearchParams(Object.assign({ip:"127.0.0.1",agent:"TempMail"},p));return json("GET",this.base+"?"+q)},
+    async creer(dom){let d=await this.appel({f:"get_email_address",lang:"fr"});const user=nomUtilisateur();
+      d=await this.appel({f:"set_email_user",email_user:user,lang:"fr",sid_token:d.sid_token});
+      const u=(d.email_addr||"").split("@")[0]||user;return{adresse:u+"@"+dom,sid:d.sid_token,user:u}},
+    async messages(c){let d;try{d=await this.appel({f:"check_email",seq:0,sid_token:c.sid})}catch(e){d=null}
+      if(!d||!d.list){const r=await this.appel({f:"set_email_user",email_user:c.user,lang:"fr"});c.sid=r.sid_token;sauver();d=await this.appel({f:"check_email",seq:0,sid_token:c.sid})}
+      return(d.list||[]).map(m=>({id:m.mail_id,de:m.mail_from,objet:m.mail_subject,extrait:m.mail_excerpt,date:new Date(m.mail_timestamp*1000),lu:m.mail_read=="1"}))},
+    async lire(c,id){const d=await this.appel({f:"fetch_email",email_id:id,sid_token:c.sid});return{html:d.mail_body||"",texte:"",de:d.mail_from,objet:d.mail_subject,date:new Date(d.mail_timestamp*1000)}}
+  },
+  gmail:{
+    async domaines(){return["gmail.com"]},
+    async creer(){const g=(etat.maGmail||"").trim().toLowerCase();if(!/^[^@+]+@(gmail|googlemail)\.com$/.test(g)){ouvrirReglages();throw new Error("Indique d'abord ta vraie adresse Gmail dans Réglages")}
+      const[l]=g.split("@");return{adresse:l+"+"+nomUtilisateur()+"@gmail.com"}},
+    async messages(){return null}
+  }
+};
+function mailtmLike(cle){return{
+  async domaines(){const d=await json("GET",API[cle]+"/domains");return(d["hydra:member"]||d||[]).filter(x=>x.isActive!==false).map(x=>x.domain)},
+  async creer(dom){const pass=Math.random().toString(36).slice(2)+"A9!";let derniere;
+    for(let i=0;i<4;i++){const adresse=nomUtilisateur()+"@"+dom;
+      try{await json("POST",API[cle]+"/accounts",{"Content-Type":"application/json"},JSON.stringify({address:adresse,password:pass}));
+        const t=await json("POST",API[cle]+"/token",{"Content-Type":"application/json"},JSON.stringify({address:adresse,password:pass}));
+        return{adresse,pass,token:t.token}}catch(e){derniere=e;if(e.code!==422)throw e}}throw derniere},
+  async messages(c){const d=await json("GET",API[cle]+"/messages?page=1",{Authorization:"Bearer "+c.token});
+    return(d["hydra:member"]||d||[]).map(m=>({id:m.id,de:(m.from&&(m.from.name?m.from.name+" <"+m.from.address+">":m.from.address))||"",objet:m.subject,extrait:m.intro,date:new Date(m.createdAt),lu:m.seen}))},
+  async lire(c,id){const m=await json("GET",API[cle]+"/messages/"+id,{Authorization:"Bearer "+c.token});
+    return{html:(m.html||[]).join(""),texte:m.text||"",de:m.from&&m.from.address,objet:m.subject,date:new Date(m.createdAt)}}
+}}
+
+// --- Interface
+let compte=null,minuteur=null,charge=false;
+async function chargerDomaines(){const sel=$("domaine");sel.innerHTML="<option>Chargement…</option>";
+  let liste=[];try{liste=await S[etat.service].domaines()}catch(e){toast(e.message)}
+  sel.innerHTML=liste.map(d=>`<option value="${d}">@${d}</option>`).join("")||"<option value=''>Indisponible</option>";
+  const pref=etat.domaines[etat.service];if(pref&&liste.includes(pref))sel.value=pref;
+  $("blocDomaine").style.display=liste.length>1?"":"none";
+  $("info").textContent=etat.service.startsWith("mail")&&liste.length===1?"Ce service ne propose qu'un seul domaine en ce moment.":"";
+  return liste}
+async function nouvelle(){const dom=$("domaine").value;$("mail").textContent="Création…";$("liste").innerHTML="";$("nb").textContent="0";
+  try{compte=await S[etat.service].creer(dom);compte.service=etat.service;etat.comptes[etat.service]=compte;sauver();afficher();actualiser()}
+  catch(e){$("mail").textContent="Échec de la création";toast(e.message)}}
+function afficher(){$("mail").textContent=compte?compte.adresse:"—";
+  $("bActu").lastChild.textContent=etat.service==="gmail"?"Ouvrir Gmail":"Actualiser"}
+async function actualiser(silencieux){if(!compte||charge)return;
+  if(compte.service==="gmail"){if(!silencieux)ouvrirLien("https://mail.google.com/mail/u/0/#search/to%3A"+encodeURIComponent(compte.adresse));
+    $("liste").innerHTML=`<div class="vide"><div class="ico">📬</div>Les messages envoyés à cette adresse arrivent directement dans ta boîte Gmail.<br>Appuie sur <b>Ouvrir Gmail</b> pour les voir.</div>`;return}
+  charge=true;$("icoActu").classList.add("tourne");
+  try{const l=await S[compte.service].messages(compte);dessiner(l)}catch(e){if(!silencieux)toast(e.message)}
+  charge=false;$("icoActu").classList.remove("tourne")}
+function esc(t){return String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function heure(d){if(!(d instanceof Date)||isNaN(d))return"";const j=new Date();return d.toDateString()===j.toDateString()?d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"})}
+function dessiner(l){$("nb").textContent=l.length;
+  if(!l.length){$("liste").innerHTML=`<div class="vide"><div class="ico">✉️</div>Aucun message pour l'instant.<br>La boîte se met à jour toute seule${etat.freq>0?" toutes les "+etat.freq+" secondes":""}.</div>`;return}
+  $("liste").innerHTML=l.map((m,i)=>{const c=COULEURS[i%COULEURS.length];const ini=(String(m.de||"?").replace(/[^A-Za-zÀ-ÿ0-9]/g,"")[0]||"?").toUpperCase();
+    return`<div class="msg${m.lu?"":" nonlu"}" data-id="${esc(m.id)}"><div class="av" style="background:linear-gradient(135deg,${c[0]},${c[1]})">${esc(ini)}</div>
+    <div class="c"><div class="de">${esc(m.de)}</div><div class="obj">${esc(m.objet||"(sans objet)")}</div><div class="ext">${esc(m.extrait)}</div></div><div class="h">${heure(m.date)}</div></div>`}).join("");
+  document.querySelectorAll(".msg").forEach(e=>e.onclick=()=>lire(e.dataset.id))}
+async function lire(id){$("lecture").classList.add("on");$("lTitre").textContent="Chargement…";$("lMeta").textContent="";$("lCorps").innerHTML="";
+  try{const m=await S[compte.service].lire(compte,id);$("lTitre").textContent=m.objet||"(sans objet)";
+    $("lMeta").innerHTML="De : "+esc(m.de)+"<br>Reçu : "+esc(m.date&&!isNaN(m.date)?m.date.toLocaleString("fr-FR"):"");
+    const f=document.createElement("iframe");f.setAttribute("sandbox","");f.srcdoc=m.html||("<pre style='white-space:pre-wrap;font-family:sans-serif'>"+esc(m.texte)+"</pre>");$("lCorps").appendChild(f)}
+  catch(e){$("lTitre").textContent="Erreur";$("lCorps").textContent=e.message}}
+function ouvrirLien(u){if(window.Android&&Android.ouvrirLien)Android.ouvrirLien(u);else window.open(u,"_blank")}
+function ouvrirReglages(){$("maGmail").value=etat.maGmail||"";$("freq").value=String(etat.freq);$("reglages").classList.add("on")}
+window.retour=()=>{for(const id of["lecture","reglages"])if($(id).classList.contains("on")){$(id).classList.remove("on");return true}return false};
+function relancerMinuteur(){clearInterval(minuteur);if(etat.freq>0)minuteur=setInterval(()=>actualiser(true),etat.freq*1000)}
+
+$("bCopier").onclick=()=>{if(!compte)return;if(window.Android&&Android.copier)Android.copier(compte.adresse);else navigator.clipboard&&navigator.clipboard.writeText(compte.adresse);toast("Adresse copiée ✓")};
+$("bNouvelle").onclick=()=>nouvelle();
+$("bActu").onclick=()=>actualiser(false);
+$("bEcrire").onclick=()=>ouvrirLien("mailto:");
+$("bReglages").onclick=ouvrirReglages;
+$("bFermer").onclick=$("bFermerR").onclick=()=>window.retour();
+$("bSauver").onclick=()=>{etat.maGmail=$("maGmail").value.trim();etat.freq=+$("freq").value;sauver();relancerMinuteur();window.retour();toast("Réglages enregistrés ✓");
+  if(etat.service==="gmail"&&!compte)nouvelle()};
+$("format").onchange=e=>{etat.format=e.target.value;sauver();toast("Appuie sur « Nouvelle » pour l'utiliser")};
+$("domaine").onchange=e=>{etat.domaines[etat.service]=e.target.value;sauver();nouvelle()};
+$("service").onchange=async e=>{etat.service=e.target.value;sauver();compte=etat.comptes[etat.service]||null;await chargerDomaines();
+  if(compte&&compte.adresse.endsWith("@"+$("domaine").value)){afficher();actualiser(true)}else if(etat.service==="gmail"&&compte){afficher();actualiser(true)}else nouvelle()};
+
+(async()=>{$("service").value=etat.service;$("format").value=etat.format;await chargerDomaines();
+  compte=etat.comptes[etat.service]||null;if(compte){afficher();actualiser(true)}else nouvelle();relancerMinuteur()})();
+</script>
+</body>
+</html>

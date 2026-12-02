@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'fr.clendax.tempmail'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'fr.clendax.tempmail'
+        minSdk 26
+        targetSdk 34
+        versionCode 20
+        versionName '2.0'
+    }
+    signingConfigs {
+        release { storeFile file('tempmail.jks'); storePassword 'tempmail'; keyAlias 'tempmail'; keyPassword 'tempmail' }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
