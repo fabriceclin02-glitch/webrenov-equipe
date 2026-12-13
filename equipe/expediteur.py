@@ -83,7 +83,7 @@ def html_de(corps, cid):
             out.append(f'<p><img src="cid:{cid[1:-1]}" width="600" style="max-width:100%;border-radius:10px" alt="Aperçu de la vidéo"></p>')
     return '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#1a1d2b;max-width:640px">' + "".join(out) + "</div>"
 
-def envoyer_message(c, a, sujet, corps, pieces=(), vignette=None, repondre_a=None):
+def envoyer_message(c, a, sujet, corps, pieces=(), vignette=None, repondre_a=None, html=None):
     msg = EmailMessage()
     msg["From"] = f"{c.get('identite','nom')} - {c.get('identite','marque')} <{c.get('identite','email')}>"
     msg["To"] = a; msg["Subject"] = sujet; msg["Date"] = formatdate(localtime=True)
@@ -92,7 +92,7 @@ def envoyer_message(c, a, sujet, corps, pieces=(), vignette=None, repondre_a=Non
         msg["In-Reply-To"] = repondre_a; msg["References"] = repondre_a
     msg.set_content(corps)
     cid = make_msgid(domain="webrenov.local") if vignette else None
-    msg.add_alternative(html_de(corps, cid), subtype="html")
+    msg.add_alternative(html or html_de(corps, cid), subtype="html")
     if vignette:
         msg.get_payload()[1].add_related(Path(vignette).read_bytes(), "image", "jpeg", cid=cid)
     for f in pieces:

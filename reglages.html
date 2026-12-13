@@ -15,7 +15,7 @@ input,textarea,select{background:#03040b;border:1px solid var(--trait);border-ra
 <header><a class="b" href="/">← Les agents</a><h1>Réglages</h1></header>
 <div id="avis"></div>
 <form id="f" autocomplete="off">
-<section class="boite"><h2>1. Votre agence</h2><p class="petit">Ces informations apparaissent dans les mails, les maquettes et les vidéos de vos agents.</p><div class="g" id="identite"></div></section>
+<section class="boite"><h2>1. Votre agence</h2><p class="petit">Ces informations apparaissent dans les mails, les maquettes et les vidéos de vos agents.</p><div class="g" id="identite"></div><h3>Tarifs du mail complet</h3><p class="petit">Écrits dans le mail de prospection par maquettes. Par défaut : 299,90 € puis 59,90 € par mois.</p><div class="g" id="tarifs"></div></section>
 <section class="boite" id="envoi"><h2>2. Envoi des e-mails des agents</h2><p class="petit">Choisissez par où partent les mails : votre Gmail, ou un service d'envoi avec votre propre clé API. La clé reste sur cet ordinateur (chiffrée sous Windows) et n'est jamais réaffichée. L'adresse d'envoi (champ « Adresse e-mail d'envoi » ci-dessus) doit être validée chez ce service. Les réponses et les doublons ne sont lus automatiquement qu'avec Gmail.</p><label>Fournisseur<select id="fournisseur"></select></label><div id="blocGmail">
 <p class="petit">1) Sur votre compte Google : Sécurité → activez la « Validation en deux étapes ». 2) Cherchez « Mots de passe des applications », créez-en un (nom : Web Rénov). 3) Collez ici les 16 lettres. Ce n'est pas votre mot de passe habituel, et vous pouvez le supprimer chez Google à tout moment.</p>
 <label>Mot de passe d'application (16 lettres)<input type="password" id="mdp" autocomplete="new-password"></label><p id="etatGmail"></p>
@@ -40,6 +40,11 @@ input,textarea,select{background:#03040b;border:1px solid var(--trait);border-ra
 <label>Mission à confier aux agents AWS<textarea id="awsMission" rows="3" placeholder="Ex. : cherche 10 artisans du bâtiment à Sedan qui n'ont pas de site et note leurs coordonnées publiques"></textarea></label>
 <div class="l"><button type="button" class="b" data-aws-confier>Confier la mission</button><a class="b" id="awsDirect" target="_blank" rel="noopener" hidden>Voir les agents en direct</a></div>
 <p id="resultatAws" role="status"></p><div id="awsMissions"></div></section>
+<section class="boite" id="pont"><h2>8. Relier les applications (Clipia X10, tableau de bord des applications)</h2>
+<p class="petit">Une autre application ouverte sur cet ordinateur (Clipia X10 version web, le tableau de bord des applications) peut parler à l'équipe : lire son état, écrire à Margaux ou à un agent, créer un projet ou un agent, importer des maquettes. Créez un jeton de liaison, puis collez-le dans l'autre application. Le jeton est gardé au coffre ; un nouveau jeton remplace l'ancien. Rien de ce qui touche au PC (souris, clavier) ne passe par ce pont.</p>
+<p id="pontEtat"></p><p><input id="pontJeton" readonly hidden style="width:100%;font-family:monospace"></p>
+<div class="l"><button type="button" class="b plein" data-pont-creer>Créer un jeton de liaison</button><button type="button" class="b" data-pont-copier hidden>Copier le jeton</button><button type="button" class="b rouge" data-pont-couper>Couper le pont</button></div>
+<p class="petit">Adresse à donner à l'autre application : <b>http://localhost:8766/pont/</b></p><p id="resultatPont" role="status"></p></section>
 <div class="l"><button type="submit" class="b plein">Enregistrer les réglages</button><a class="b" href="/gestion">Paiements : Stripe, PayPal…</a></div>
 <p class="petit" id="dossier"></p>
 </form></main>
@@ -47,6 +52,7 @@ input,textarea,select{background:#03040b;border:1px solid var(--trait);border-ra
 "use strict";
 const $=s=>document.querySelector(s);
 const LIB={identite:{nom:"Votre nom (signature)",marque:"Nom de l'agence",adresse:"Adresse (ex. 1 rue Exemple, 75000 Paris)",telephone:"Téléphone",email:"Adresse e-mail d'envoi (Gmail, ou adresse validée chez votre service d'envoi)",offre:"Votre tarif (la phrase écrite dans les mails)"},
+ tarifs:{site:"Prix de création du site (mail complet)",abonnement:"Abonnement maintenance et mises à jour"},
  recherche:{metiers:"Métiers recherchés (séparés par des virgules)",villes:"Communes (séparées par des virgules)"},
  regles:{max_par_jour:"Envois par jour (vide = maximum de la formule)",ecart_minutes:"Minutes entre deux envois (vide = minimum)",heure_debut:"Début (HH:MM)",heure_fin:"Fin (HH:MM)",jours:"Jours (lun,mar,mer,jeu,ven,sam,dim)"}};
 async function api(chemin,corps){const r=await fetch("/api/"+chemin,corps===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-WR":"1"},body:JSON.stringify(corps)});const j=await r.json();if(!r.ok)throw new Error(j.erreur||r.status);return j}
@@ -119,6 +125,12 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  else if(b.hasAttribute("data-aws-oublier")){if(confirm("Délier les agents AWS de ce logiciel ?")){await api("aws/oublier",{});direA("Agents AWS déliés.",true);chargerAws()}}
  else if(b.hasAttribute("data-aws-confier")){const j=await api("aws/confier",{objectif:$("#awsMission").value});$("#awsMission").value="";direA(j.message,true);chargerAws()}}catch(x){direA(x.message,false)}});
 chargerAws().catch(()=>{});
+async function chargerPont(){const v=await api("pont");$("#pontEtat").textContent=v.actif?"Pont ouvert (jeton "+v.debut+").":"Pont fermé : aucune autre application ne peut parler à l'équipe."}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-pont-creer],[data-pont-copier],[data-pont-couper]");if(!b)return;const p=$("#resultatPont");
+ try{if(b.hasAttribute("data-pont-creer")){if(!confirm("Créer un nouveau jeton ? Les applications reliées avec l'ancien seront déconnectées."))return;const j=await api("pont/creer",{});const i=$("#pontJeton");i.value=j.jeton;i.hidden=false;document.querySelector("[data-pont-copier]").hidden=false;p.textContent="Jeton créé : copiez-le maintenant dans l'autre application (il ne sera plus réaffiché).";p.className="ok"}
+ else if(b.hasAttribute("data-pont-copier")){await navigator.clipboard.writeText($("#pontJeton").value);p.textContent="Jeton copié.";p.className="ok"}
+ else{if(!confirm("Couper le pont ?"))return;await api("pont/couper",{});$("#pontJeton").hidden=true;p.textContent="Pont coupé.";p.className="ok"}chargerPont()}catch(x){p.textContent=x.message;p.className="non"}});
+chargerPont().catch(()=>{});
 
 chargerOutils().catch(()=>{});
 chargerIa(true).catch(()=>{});

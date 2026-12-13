@@ -1,6 +1,12 @@
-Web Rénov Équipe 2.2.0
+Web Rénov Équipe 2.3.0
 
 Nouveautés
+- WebRénov Dashboard, page « Prospection » : les 68 maquettes de Flize sont livrées avec le logiciel. Un clic les importe : une fiche et un projet par entreprise (nom, adresse, téléphone, maquette, aperçu).
+- Audit complet du site actuel de chaque entreprise par Inès : sécurité (https, certificat, bibliothèques anciennes), mobile, Google (titre, description, fiche entreprise, plan du site), contact (appel direct, devis, horaires), obligations légales (mentions légales, confidentialité, cookies), liens cassés, contenu daté. Chaque point a une gravité et un conseil ; note sur 100. Sans site connu, l'audit porte sur la présence en ligne.
+- Mail complet préparé par Margaux : aperçu de la nouvelle maquette, lien vers le site actuel et vers le nouveau, audit complet, tarifs (299,90 € puis 59,90 € par mois, modifiables dans Réglages → Votre agence). Paul l'envoie seulement sur votre clic et votre confirmation, une seule fois par entreprise, jamais à une adresse qui a répondu STOP.
+- Pont entre les applications (Réglages → Relier les applications) : avec un jeton de liaison, Clipia X10 et le tableau de bord des applications ouverts sur le même ordinateur lisent l'état de l'équipe, écrivent à Margaux ou à un agent, créent un projet ou un agent. Rien qui touche au PC ne passe par le pont.
+
+Depuis la 2.2.0
 - Envoi des e-mails : en plus de Gmail, les agents peuvent envoyer par Brevo, SendGrid, Mailgun (Europe ou États-Unis), Mailjet, Postmark, Resend, Amazon SES, OVHcloud, IONOS, Zoho ou tout autre serveur SMTP, avec votre propre clé API (Réglages → Envoi des e-mails). La clé est gardée au coffre et n'est jamais réaffichée ; « Tester la clé » vérifie la connexion sans envoyer de message.
 - Agents sur AWS : reliez vos agents Clipia installés sur un serveur AWS (Réglages → Agents sur AWS : adresse + code d'accès, gardé au coffre). Confiez-leur une mission par un bouton ou en écrivant « AWS : … » ; ils travaillent seuls sur leur machine (navigateur sans écran, fichiers) et vous suivez l'avancement.
 - ArtCraft (atelier libre de création d'images et de vidéos par IA) dans la boîte à outils.

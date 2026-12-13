@@ -5,8 +5,8 @@ import PyInstaller.__main__
 linux, mac = sys.platform.startswith("linux"), sys.platform == "darwin"
 args = ["lancer.py", "--name", "webrenov-equipe" if linux else "WebRenovEquipe", "--noconfirm", "--clean",
         "--collect-data", "certifi", "--onedir" if mac else "--onefile"]
-for source, cible in [("bureau.html", "."), ("gestion.html", "."), ("reglages.html", "."), ("tableau.html", "."), ("logo.png", "."), ("logo-dashboard.png", "."), ("icone.ico", "."),
-                      ("config.exemple.ini", "."), ("equipe/modeles", "equipe/modeles")]:
+for source, cible in [("bureau.html", "."), ("gestion.html", "."), ("reglages.html", "."), ("prospection.html", "."), ("tableau.html", "."), ("logo.png", "."), ("logo-dashboard.png", "."), ("icone.ico", "."),
+                      ("config.exemple.ini", "."), ("equipe/modeles", "equipe/modeles"), ("equipe/donnees", "equipe/donnees"), ("VERSION", ".")]:
     args += ["--add-data", f"{source}{os.pathsep}{cible}"]
 for lourd in ("playwright", "kokoro_onnx", "onnxruntime", "numpy"):      # la vidéo s'installe à part
     args += ["--exclude-module", lourd]

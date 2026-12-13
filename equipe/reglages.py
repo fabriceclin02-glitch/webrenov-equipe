@@ -6,7 +6,7 @@ from . import coffre, formules
 
 CHAMPS = {"identite": ("nom", "marque", "adresse", "telephone", "email", "offre"),
           "regles": ("max_par_jour", "jours", "heure_debut", "heure_fin", "ecart_minutes"), "formule": ("niveau",),
-          "recherche": ("metiers", "villes"), "ia": ("mode", "adresse", "modele")}
+          "recherche": ("metiers", "villes"), "ia": ("mode", "adresse", "modele"), "tarifs": ("site", "abonnement")}
 OBLIGATOIRES = [("nom", "votre nom"), ("marque", "le nom de votre agence"), ("adresse", "votre adresse"), ("telephone", "votre téléphone"),
                 ("email", "votre adresse e-mail d'envoi"), ("offre", "votre tarif")]
 
