@@ -4,7 +4,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from equipe.base import DATA, DOSSIERS, RACINE, db, lire_json, internet_ok, dans_les_horaires, config, journal, reprendre_deja_contactes
-from equipe import bureau, chef, clipia, compta, expediteur, ia, messagerie, aws, outils, pilote, projets, reglages, studio
+from equipe import bureau, chef, clipia, compta, expediteur, ia, messagerie, aws, postes, outils, pilote, projets, reglages, studio
 
 PORT = int(os.environ.get("WEBRENOV_PORT", "8766"))
 try:     # la version du code chargée en mémoire : le lanceur la compare avec celle du disque
@@ -89,6 +89,10 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(200, reglages.vue())
         if u.path == "/api/outils":
             return self.envoyer(200, outils.vue())
+        if u.path == "/api/postes":
+            return self.envoyer(200, postes.vue())
+        if u.path == "/logo-dashboard.png":
+            return self.envoyer(200, (RACINE / "logo-dashboard.png").read_bytes(), "image/png")
         if u.path == "/api/aws":
             return self.envoyer(200, aws.vue())
         if u.path == "/api/aws/activite":
@@ -228,6 +232,8 @@ class H(BaseHTTPRequestHandler):
             if parts[1] == "oublier":
                 reglages.oublier_gmail(); return {"ok": True}
             raise ValueError("action inconnue")
+        if nom == "poste":
+            postes.definir(d.get("agent"), d.get("adresse")); return {"ok": True}
         if nom == "aws" and len(parts) == 2:
             if parts[1] == "enregistrer":
                 aws.enregistrer(d); return {"ok": True}
