@@ -163,7 +163,7 @@ def missions():
     finally:
         con.close()
 
-def creer_projet(nom, secteur=None, reserves=(), client=None, notes="", budget="", avec_agents=True):
+def creer_projet(nom, secteur=None, reserves=(), client=None, notes="", budget="", avec_agents=True, silencieux=False):
     """Un projet : ses agents conseillés rejoignent l'équipe et chaque livrable devient une tâche à faire."""
     nom = (nom or "").strip()[:80]
     nom = nom[:1].upper() + nom[1:]
@@ -177,6 +177,8 @@ def creer_projet(nom, secteur=None, reserves=(), client=None, notes="", budget="
                      str(notes or "")[:4000], str(budget or "")[:200])).lastrowid
     con.commit(); con.close()
     if not avec_agents:
+        if silencieux:          # import en nombre : un seul message au journal, écrit par l'appelant
+            return n
         journal("atlas", f"Projet « {nom} » enregistré ({secteur}).", action="projet")
         return n
     ids = [creer_agent(a["nom"], a["role"], a["mission"], a["couleur"], a["visage"], n, reserves) for a in conseilles]

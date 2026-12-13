@@ -4,7 +4,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from equipe.base import DATA, DOSSIERS, RACINE, db, lire_json, internet_ok, dans_les_horaires, config, journal, reprendre_deja_contactes
-from equipe import bureau, chef, clipia, compta, expediteur, ia, outils, pilote, projets, reglages, studio
+from equipe import bureau, chef, clipia, compta, expediteur, ia, messagerie, aws, postes, outils, pilote, projets, reglages, studio, prospection, pont
 
 PORT = int(os.environ.get("WEBRENOV_PORT", "8766"))
 try:     # la version du code chargée en mémoire : le lanceur la compare avec celle du disque
@@ -78,8 +78,11 @@ class H(BaseHTTPRequestHandler):
         if not self.hote_ok():
             return self.envoyer(403, {"erreur": "refusé"})
         u = urllib.parse.urlparse(self.path); arg = urllib.parse.parse_qs(u.query).get("p", [""])[0]
-        if u.path in ("/", "/classique", "/gestion", "/reglages"):
-            page = {"/": "bureau.html", "/classique": "tableau.html", "/gestion": "gestion.html", "/reglages": "reglages.html"}[u.path]
+        if u.path.startswith("/pont/"):
+            return self.pont("GET", u.path[6:], {})
+        if u.path in ("/", "/classique", "/gestion", "/reglages", "/prospection"):
+            page = {"/": "bureau.html", "/classique": "tableau.html", "/gestion": "gestion.html", "/reglages": "reglages.html",
+                    "/prospection": "prospection.html"}[u.path]
             return self.envoyer(200, (RACINE / page).read_bytes(), "text/html; charset=utf-8", [("X-Frame-Options", "DENY")])
         if u.path == "/api/ping":
             return self.envoyer(200, {"application": "webrenov-equipe-8", "code": CODE})
@@ -89,6 +92,34 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(200, reglages.vue())
         if u.path == "/api/outils":
             return self.envoyer(200, outils.vue())
+        if u.path == "/api/prospection":
+            return self.envoyer(200, {"maquettes": prospection.liste(), "resume": prospection.resume()})
+        if u.path == "/prospection/mail":
+            slug = urllib.parse.parse_qs(u.query).get("slug", [""])[0]
+            try:
+                sujet, html, _ = prospection.composer(slug)
+            except ValueError:
+                return self.envoyer(404, {"erreur": "maquette introuvable"})
+            return self.envoyer(200, html.encode(), "text/html; charset=utf-8",
+                                [("Content-Security-Policy", "sandbox allow-popups allow-popups-to-escape-sandbox; default-src 'none'; img-src https: data:; style-src 'unsafe-inline'")])
+        if u.path == "/api/pont":
+            return self.envoyer(200, pont.vue())
+        if u.path == "/api/postes":
+            return self.envoyer(200, postes.vue())
+        if u.path == "/logo-dashboard.png":
+            return self.envoyer(200, (RACINE / "logo-dashboard.png").read_bytes(), "image/png")
+        if u.path == "/api/aws":
+            return self.envoyer(200, aws.vue())
+        if u.path == "/api/aws/activite":
+            try:
+                return self.envoyer(200, aws.activite())
+            except Exception as e:
+                return self.envoyer(502, {"erreur": str(e)[:200]})
+        if u.path == "/api/messagerie":
+            return self.envoyer(200, messagerie.vue())
+        if u.path in ("/logo.png", "/favicon.ico"):
+            f = RACINE / ("logo.png" if u.path == "/logo.png" else "icone.ico")
+            return self.envoyer(200, f.read_bytes(), "image/png" if u.path == "/logo.png" else "image/x-icon")
         if u.path == "/api/ia":
             return self.envoyer(200, ia.vue())
         if u.path == "/api/gestion":
@@ -128,7 +159,75 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(404, {"erreur": "fichier introuvable"})
         self.envoyer(404, {"erreur": "inconnu"})
 
+    def cors(self):
+        o = self.headers.get("Origin", "")
+        return [("Access-Control-Allow-Origin", o), ("Vary", "Origin")] if pont.origine_ok(o) else []
+
+    def do_OPTIONS(self):
+        """Pré-vérification du navigateur pour le pont : seules les origines connues reçoivent l'autorisation."""
+        o = self.headers.get("Origin", "")
+        if not self.hote_ok() or not self.path.startswith("/pont/") or not pont.origine_ok(o):
+            return self.envoyer(403, {"erreur": "refusé"})
+        self.envoyer(204, b"", "text/plain", self.cors() + [("Access-Control-Allow-Methods", "GET, POST"),
+                     ("Access-Control-Allow-Headers", "Authorization, Content-Type"), ("Access-Control-Allow-Private-Network", "true"),
+                     ("Access-Control-Max-Age", "600")])
+
+    def pont(self, methode, quoi, d):
+        """Le pont : jeton obligatoire. Lecture de l'état, message à un agent, nouveau projet, nouvel agent."""
+        c = self.cors()
+        if self.headers.get("Origin") and not c:
+            return self.envoyer(403, {"erreur": "origine refusée"})
+        if not pont.jeton_ok(self.headers.get("Authorization", "")):
+            return self.envoyer(401, {"erreur": "jeton de liaison absent ou faux (WebRénov Équipe → Réglages → Relier les applications)"}, entetes=c)
+        try:
+            A = chef.charger()
+            if methode == "GET" and quoi == "etat":
+                return self.envoyer(200, {"application": "webrenov-equipe", "version": (RACINE / "VERSION").read_text().strip() if (RACINE / "VERSION").exists() else "",
+                    "arrete": chef.arrete(),
+                    "agents": [{"id": k, "nom": a["nom"], "role": a["role"], "couleur": a.get("couleur", "")} for k, a in A.items()],
+                    "projets": [{"id": p["id"], "nom": p["nom"], "secteur": p["secteur"], "etat": p["etat"]} for p in projets.projets()][:300],
+                    "prospection": prospection.resume()}, entetes=c)
+            if methode == "GET" and quoi == "prospection":
+                return self.envoyer(200, [{k: m[k] for k in ("slug", "nom", "groupe", "etat", "note", "maquette", "image", "site")} for m in prospection.liste()], entetes=c)
+            if methode == "GET" and quoi.startswith("messages/"):
+                k = quoi.split("/", 1)[1]
+                if k != "clipia" and k not in A:
+                    raise ValueError("agent inconnu")
+                return self.envoyer(200, bureau._lire("SELECT de,texte,quand FROM messages WHERE agent=? ORDER BY id DESC LIMIT 30", (k,))[::-1], entetes=c)
+            if methode == "POST" and quoi == "ordre":
+                texte, k = str(d.get("texte", "")).strip()[:2000], str(d.get("agent") or "margaux")
+                if not texte:
+                    raise ValueError("message vide")
+                if pilote.est_un_ordre(texte) or pilote.demande_de_controle(texte):
+                    raise ValueError("les ordres qui touchent au PC se donnent dans le tableau de bord, pas par le pont")
+                bureau.dire(k, texte)
+                journal("margaux", f"Message reçu par le pont pour {A.get(k, {}).get('nom', k)} : {texte[:80]}", action="pont")
+                return self.envoyer(200, {"ok": True, "agent": k}, entetes=c)
+            if methode == "POST" and quoi == "projet":
+                n = projets.creer_projet(d["nom"], d.get("secteur"), tuple(chef.AGENTS), d.get("client"), d.get("notes", ""),
+                                         d.get("budget", ""), d.get("avec_agents") is True)
+                return self.envoyer(200, {"id": n}, entetes=c)
+            if methode == "POST" and quoi == "agent":
+                return self.envoyer(200, {"id": projets.creer_agent(d["nom"], d["role"], d.get("mission", ""), d.get("couleur", ""),
+                                          d.get("visage", 0), reserves=tuple(chef.AGENTS))}, entetes=c)
+            if methode == "POST" and quoi == "prospection/importer":
+                return self.envoyer(200, prospection.importer(str(d.get("campagne") or "flize")), entetes=c)
+            return self.envoyer(404, {"erreur": "inconnu"}, entetes=c)
+        except (ValueError, KeyError, TypeError) as e:
+            return self.envoyer(400, {"erreur": str(e)[:300]}, entetes=c)
+
     def do_POST(self):
+        if self.hote_ok() and self.path.startswith("/pont/"):
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                if not 0 <= n <= 100_000:
+                    return self.envoyer(413, {"erreur": "demande trop grosse"}, entetes=self.cors())
+                d = json.loads(self.rfile.read(n) or b"{}")
+                if not isinstance(d, dict):
+                    raise ValueError
+            except ValueError:
+                return self.envoyer(400, {"erreur": "JSON attendu"}, entetes=self.cors())
+            return self.pont("POST", self.path[6:], d)
         if not self.hote_ok() or self.headers.get("X-WR") != "1":
             return self.envoyer(403, {"erreur": "refusé"})
         try:
@@ -173,6 +272,18 @@ class H(BaseHTTPRequestHandler):
 
     def action(self, parts, d):
         nom = parts[0] if parts else ""
+        objectif_aws = aws.ordre(str(d.get("texte", ""))) if isinstance(d, dict) else None
+        if objectif_aws and (nom == "clipia" or (nom == "agent" and len(parts) == 3 and parts[2] == "message") or (nom == "groupe" and len(parts) == 3)):
+            # message écrit par le propriétaire : seule source possible d'une mission AWS
+            try:
+                rep = aws.confier(objectif_aws)["message"]
+            except ValueError as e:
+                rep = str(e)
+            if nom == "clipia":
+                return {"reponse": rep}
+            fil = parts[1] if nom == "agent" else f"groupe:{int(parts[1])}"
+            bureau.poster(fil, "moi", d["texte"]); bureau.poster(fil, "atlas" if nom == "groupe" else "agent", rep)
+            return {"ok": True}
         if nom == "clipia":
             if bureau.message_au_pilote(d["texte"], "clipia"):
                 return {"reponse": "Je transmets à Atlas, le seul qui touche au PC."}
@@ -203,6 +314,47 @@ class H(BaseHTTPRequestHandler):
                 return reglages.tester()
             if parts[1] == "oublier":
                 reglages.oublier_gmail(); return {"ok": True}
+            raise ValueError("action inconnue")
+        if nom == "prospection" and len(parts) == 2:
+            q = parts[1]
+            if q == "importer":
+                return prospection.importer(str(d.get("campagne") or "flize"))
+            if q == "auditer":
+                return prospection.auditer(str(d["slug"]))
+            if q == "auditer-tout":
+                return prospection.auditer_tout(d.get("campagne"))
+            if q == "modifier":
+                return prospection.modifier(str(d["slug"]), d)
+            if q == "preparer":
+                return prospection.preparer(str(d["slug"]))
+            if q == "envoyer":                     # clic du propriétaire + confirmation dans la page
+                return prospection.envoyer(str(d["slug"]), d.get("confirme") is True)
+            raise ValueError("action inconnue")
+        if nom == "pont" and len(parts) == 2:
+            if parts[1] == "creer":
+                return {"jeton": pont.creer_jeton()}
+            if parts[1] == "couper":
+                pont.couper(); return {"ok": True}
+            raise ValueError("action inconnue")
+        if nom == "poste":
+            postes.definir(d.get("agent"), d.get("adresse")); return {"ok": True}
+        if nom == "aws" and len(parts) == 2:
+            if parts[1] == "enregistrer":
+                aws.enregistrer(d); return {"ok": True}
+            if parts[1] == "tester":
+                return aws.tester()
+            if parts[1] == "oublier":
+                aws.oublier(); return {"ok": True}
+            if parts[1] == "confier":           # clic du propriétaire
+                return aws.confier(d.get("objectif"))
+            raise ValueError("action inconnue")
+        if nom == "messagerie" and len(parts) == 2:
+            if parts[1] == "enregistrer":
+                messagerie.enregistrer(d); return {"ok": True}
+            if parts[1] == "tester":
+                return messagerie.tester()
+            if parts[1] == "oublier":
+                messagerie.oublier(); return {"ok": True}
             raise ValueError("action inconnue")
         if nom == "ia" and len(parts) == 2:
             if parts[1] == "choisir":
@@ -276,7 +428,7 @@ class H(BaseHTTPRequestHandler):
 
 def preparer(port=PORT, boucles=False):
     """Crée les tables, reprend les adresses à ne pas recontacter, lance le travail de fond et renvoie le serveur."""
-    projets.base_projets().close(); bureau.base().close(); compta.base().close()
+    projets.base_projets().close(); bureau.base().close(); compta.base().close(); prospection.base().close()
     print(f"Adresses déjà contactées reprises : {reprendre_deja_contactes()}")
     srv = ThreadingHTTPServer(("127.0.0.1", port), H)
     if boucles and os.environ.get("WEBRENOV_SANS_BOUCLE") != "1":

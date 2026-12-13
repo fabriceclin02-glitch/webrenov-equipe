@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico">
+<title>Prospection · WebRénov Dashboard</title><meta name="theme-color" content="#04060f">
+<style>
+:root{--fond:#04060f;--carte:#0d1122;--carte2:#151b36;--trait:#232a4a;--txt:#eef1ff;--mute:#9aa3c7;--ok:#34d399;--att:#fbbf24;--non:#f87171;--cyan:#22d3ee;--violet:#8b5cf6;--grad:linear-gradient(90deg,#8b5cf6,#3b82f6,#22d3ee)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 520px at 0 0,#8b5cf622,transparent),radial-gradient(900px 600px at 100% 0,#22d3ee14,transparent),var(--fond);color:var(--txt);font:14.5px/1.55 "Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}a{color:var(--cyan)}[hidden]{display:none!important}
+header{display:flex;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--trait);background:#070a18e6;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header img{width:40px;height:40px;border-radius:10px;box-shadow:0 0 18px #22d3ee55}.titre{font-weight:800}.titre span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}.titre small{display:block;color:var(--mute);font-weight:600;font-size:12px}
+.pousse{flex:1}.b{border:1px solid var(--trait);background:var(--carte);border-radius:99px;padding:7px 13px;cursor:pointer;text-decoration:none;color:var(--txt);display:inline-block}.b:hover{background:var(--carte2)}.b.plein{background:var(--grad);border:0;color:#fff;font-weight:700}.b:disabled{opacity:.5;cursor:default}
+main{padding:16px 18px;max-width:1500px;margin:auto}.barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.barre input,.barre select{background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:7px 10px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.stat{background:var(--carte);border:1px solid var(--trait);border-radius:12px;padding:8px 14px}.stat b{font-size:20px;display:block}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.fiche{background:var(--carte);border:1px solid var(--trait);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0}.fiche:hover{border-color:#22d3ee88}
+.fiche .im{aspect-ratio:16/9;background:#0b1020;width:100%;object-fit:cover;object-position:top;display:block}.fiche .c{padding:9px 11px}.fiche .n{font-weight:700}.petit{font-size:12.5px;color:var(--mute)}
+.pastille{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;border:1px solid var(--trait);margin-right:4px}
+.note{font-weight:800}.vide{color:var(--mute);padding:30px;text-align:center;border:1px dashed var(--trait);border-radius:14px}
+dialog{background:var(--carte);color:var(--txt);border:1px solid var(--trait);border-radius:16px;width:min(1200px,96vw);max-height:94vh;padding:0}dialog::backdrop{background:#000a}
+.dg{display:grid;grid-template-columns:380px minmax(0,1fr);min-height:70vh}.dg>div{padding:14px 16px;overflow:auto;max-height:90vh}.dg>div:first-child{border-right:1px solid var(--trait)}
+.dg img{width:100%;border-radius:10px;border:1px solid var(--trait)}label{display:grid;gap:3px;margin:8px 0;font-size:13px;color:var(--mute)}label input,label textarea{background:#0b1020;border:1px solid var(--trait);border-radius:9px;padding:7px 9px;color:var(--txt)}
+.pt{border-left:4px solid;padding:6px 10px;margin:6px 0;background:#0b1020;border-radius:0 8px 8px 0}.pt b{display:block}
+iframe{width:100%;height:72vh;border:0;border-radius:10px;background:#fff}.onglets{display:flex;gap:6px;margin-bottom:10px}.onglets .b.on{background:var(--carte2);border-color:var(--cyan)}
+#msg{min-height:20px;font-size:13px}.ok{color:var(--ok)}.non{color:var(--non)}
+@media(max-width:860px){.dg{grid-template-columns:1fr}.dg>div:first-child{border-right:0}}
+</style></head><body>
+<header><img src="/logo-dashboard.png" alt=""><div class="titre"><span>WebRénov Dashboard</span><small>Prospection par maquettes · Margaux orchestre, Inès audite, Paul envoie sur ton clic</small></div><span class="pousse"></span>
+<a class="b" href="/">← L'équipe en direct</a><a class="b" href="/gestion">💶 Projets</a><a class="b" href="/reglages">⚙ Réglages</a></header>
+<main>
+ <div class="stats" id="stats"></div>
+ <div class="barre"><input id="cherche" placeholder="Chercher une entreprise…" size="26"><select id="groupe"><option value="">Tous les métiers</option></select>
+  <select id="etat"><option value="">Tous les états</option></select><span class="pousse"></span>
+  <button class="b" id="importer">⬇ Importer les maquettes de Flize</button><button class="b" id="tout">🔎 Auditer toutes les fiches</button></div>
+ <div id="msg"></div>
+ <div class="grille" id="grille"></div>
+</main>
+<dialog id="d"><div class="dg"><div id="gauche"></div><div><div class="onglets"><button class="b on" data-o="audit">Audit complet</button><button class="b" data-o="mail">Mail complet</button><button class="b" data-o="maquette">Maquette</button><span class="pousse"></span><button class="b" id="fermer">✕ Fermer</button></div><div id="droite"></div></div></div></dialog>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const G={critique:["#dc2626","À corriger d'urgence"],important:["#ea580c","Important"],conseil:["#2563eb","Conseillé"]};
+let M=[],R={},cur=null,onglet="audit";
+async function api(c,corps){const r=await fetch("/api/"+c,corps===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-WR":"1"},body:JSON.stringify(corps)});const j=await r.json();if(!r.ok)throw new Error(j.erreur||r.status);return j}
+function dire(t,bon){const p=$("#msg");p.textContent=t;p.className=bon?"ok":"non"}
+const couleurNote=n=>n==null?"var(--mute)":n>=75?"var(--ok)":n>=45?"var(--att)":"var(--non)";
+async function charger(){const j=await api("prospection");M=j.maquettes;R=j.resume;rendre()}
+function rendre(){
+ const e=R.etats||{};$("#stats").innerHTML=`<div class="stat"><b>${R.total|0}</b>entreprises</div>`+["à auditer","audité","mail prêt","envoyé","répondu"].map(k=>`<div class="stat"><b>${e[k]|0}</b>${k}</div>`).join("")+(R.audits&&R.audits.en_cours?`<div class="stat"><b>${R.audits.fait}/${R.audits.total}</b>audits en cours</div>`:"");
+ const gs=[...new Set(M.map(m=>m.groupe).filter(Boolean))].sort(),sg=$("#groupe"),v=sg.value;sg.innerHTML='<option value="">Tous les métiers</option>'+gs.map(g=>`<option>${esc(g)}</option>`).join("");sg.value=v;
+ const se=$("#etat"),ve=se.value;se.innerHTML='<option value="">Tous les états</option>'+["à auditer","audité","mail prêt","envoyé","répondu","écarté"].map(x=>`<option>${x}</option>`).join("");se.value=ve;
+ const q=$("#cherche").value.toLowerCase(),L=M.filter(m=>(!sg.value||m.groupe===sg.value)&&(!se.value||m.etat===se.value)&&(!q||(m.nom+" "+m.adresse).toLowerCase().includes(q)));
+ $("#importer").hidden=M.length>0;
+ $("#grille").innerHTML=L.length?L.map(m=>`<button class="fiche" data-s="${esc(m.slug)}"><img class="im" loading="lazy" src="${esc(m.image)}" alt="" onerror="this.onerror=null;this.src=this.src.replace('/apercu.jpg','/large.jpg')"><div class="c"><div class="n">${esc(m.nom)}</div><div class="petit">${esc(m.groupe)} · ${esc(m.adresse)}</div><div style="margin-top:5px"><span class="pastille">${esc(m.etat)}</span>${m.note!=null?`<span class="note" style="color:${couleurNote(m.note)}">${m.note}/100</span>`:""} <span class="petit">${m.site?"site connu":"pas de site connu"}${m.email?" · e-mail":""}</span></div></div></button>`).join(""):`<div class="vide">${M.length?"Aucune fiche ne correspond.":"Aucune maquette pour l'instant : cliquez sur « Importer les maquettes de Flize ». Chaque entreprise devient un projet, avec sa fiche, son audit et son mail."}</div>`;
+}
+function ouvrir(slug){cur=M.find(m=>m.slug===slug);if(!cur)return;onglet="audit";rendreFiche();$("#d").showModal()}
+function rendreFiche(){const m=cur;
+ $("#gauche").innerHTML=`<a href="${esc(m.maquette)}" target="_blank" rel="noopener"><img src="${esc(m.image)}" alt="Aperçu de la maquette"></a>
+ <h2 style="margin:10px 0 0">${esc(m.nom)}</h2><div class="petit">${esc(m.groupe)} · ${esc(m.adresse)}, ${esc(m.ville)}${m.telephone?" · "+esc(m.telephone):""}</div>
+ <div style="margin:8px 0"><span class="pastille">${esc(m.etat)}</span>${m.note!=null?`<span class="note" style="color:${couleurNote(m.note)}">${m.note}/100</span>`:""}${m.projet?` · <a href="/gestion">projet n° ${m.projet|0}</a>`:""}</div>
+ <div class="petit">Nouvelle maquette : <a href="${esc(m.maquette)}" target="_blank" rel="noopener">${esc(m.maquette)}</a></div>
+ <label>Site internet actuel de l'entreprise<input id="f_site" value="${esc(m.site)}" placeholder="https://… (vide = pas de site trouvé)"></label>
+ <label>Adresse e-mail publiée par l'entreprise<input id="f_email" value="${esc(m.email)}" placeholder="contact@…"></label>
+ <label>Notes<textarea id="f_notes" rows="3">${esc(m.notes)}</textarea></label>
+ <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="b" id="sauver">Enregistrer</button><button class="b" id="auditer">🔎 Lancer l'audit complet</button><button class="b" id="preparer">✉ Préparer le mail</button></div>
+ <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button class="b plein" id="envoyer" ${m.email&&m.etat!=="envoyé"?"":"disabled"}>Envoyer le mail à ${esc(m.email||"…")}</button><select id="f_etat" class="b">${["à auditer","audité","mail prêt","envoyé","répondu","écarté"].map(x=>`<option ${x===m.etat?"selected":""}>${x}</option>`).join("")}</select></div>
+ <div class="petit" style="margin-top:8px">${m.envoye_le?"Envoyé le "+esc(m.envoye_le.replace("T"," à ")):"Rien n'est envoyé sans ton clic sur « Envoyer » puis ta confirmation."}</div><div id="msg2" class="petit"></div>`;
+ document.querySelectorAll("[data-o]").forEach(b=>b.classList.toggle("on",b.dataset.o===onglet));
+ const a=m.audit,D=$("#droite");
+ if(onglet==="audit"){D.innerHTML=a?`<h3 style="margin:0">Audit complet : <span style="color:${couleurNote(a.note)}">${a.note}/100</span></h3><div class="petit">${a.sans_site?"Aucun site connu : audit de la présence en ligne. Ajoutez l'adresse du site s'il en existe un, puis relancez l'audit.":"Site lu : "+esc(a.final||a.url)}${a.mesures&&a.mesures.temps!=null?" · réponse en "+a.mesures.temps+" s · "+a.mesures.poids_ko+" Ko":""}${a.le?" · "+esc(a.le.replace("T"," à ")):""}</div>${a.erreur?`<p class="non">${esc(a.erreur)}</p>`:""}
+  ${a.points.map(p=>`<div class="pt" style="border-color:${G[p.gravite][0]}"><b>${esc(p.titre)}</b><span class="petit"><span style="color:${G[p.gravite][0]}">${G[p.gravite][1]}</span> · ${esc(p.theme)}</span><div>${esc(p.conseil)}</div></div>`).join("")||"<p>Aucun défaut relevé.</p>"}
+  ${a.bons&&a.bons.length?`<h4>Ce qui va déjà bien</h4><ul>${a.bons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`:`<div class="vide">Pas encore d'audit. Indiquez le site actuel s'il existe, puis cliquez sur « Lancer l'audit complet ».</div>`}
+ else if(onglet==="mail")D.innerHTML=`<div class="petit" style="margin-bottom:6px">Aperçu du mail préparé par Margaux (images chargées depuis le site des maquettes).</div><iframe src="/prospection/mail?slug=${encodeURIComponent(m.slug)}&t=${Date.now()}" title="Aperçu du mail"></iframe>`;
+ else D.innerHTML=`<iframe src="${esc(m.maquette)}" title="Maquette" style="background:#fff"></iframe>`;
+ const ch=()=>({slug:m.slug,site:$("#f_site").value,email:$("#f_email").value,notes:$("#f_notes").value});
+ const fait=async(f,t)=>{const p=$("#msg2");p.textContent="…";try{const r=await f();if(r&&r.slug){cur=r;M=M.map(x=>x.slug===r.slug?r:x)}p.textContent=t;p.className="petit ok";await charger();cur=M.find(x=>x.slug===m.slug)||cur;rendreFiche()}catch(e){p.textContent=e.message;p.className="petit non"}};
+ $("#sauver").onclick=()=>fait(()=>api("prospection/modifier",ch()),"Enregistré.");
+ $("#f_etat").onchange=e=>fait(()=>api("prospection/modifier",{slug:m.slug,etat:e.target.value}),"État changé.");
+ $("#auditer").onclick=()=>fait(async()=>{await api("prospection/modifier",ch());onglet="audit";return api("prospection/auditer",{slug:m.slug})},"Audit terminé.");
+ $("#preparer").onclick=()=>fait(async()=>{await api("prospection/modifier",ch());await api("prospection/preparer",{slug:m.slug});onglet="mail"},"Mail prêt : voir l'onglet « Mail complet ».");
+ $("#envoyer").onclick=()=>{if(!confirm(`Envoyer le mail complet à ${m.email} (${m.nom}) ?`))return;fait(()=>api("prospection/envoyer",{slug:m.slug,confirme:true}),"Mail envoyé.")};
+}
+document.addEventListener("click",e=>{const f=e.target.closest(".fiche");if(f)ouvrir(f.dataset.s);const o=e.target.closest("[data-o]");if(o){onglet=o.dataset.o;rendreFiche()}});
+$("#fermer").onclick=()=>$("#d").close();
+["#cherche","#groupe","#etat"].forEach(s=>$(s).addEventListener("input",rendre));
+$("#importer").onclick=async()=>{dire("Import en cours…",true);try{const r=await api("prospection/importer",{campagne:"flize"});dire(`${r.nouveaux} maquettes importées, un projet par entreprise.`,true);charger()}catch(e){dire(e.message)}};
+$("#tout").onclick=async()=>{try{const r=await api("prospection/auditer-tout",{});dire(`Inès audite ${r.total} fiche(s) en arrière-plan.`,true);charger()}catch(e){dire(e.message)}};
+charger();setInterval(()=>{if(!$("#d").open)charger()},8000);
+</script></body></html>

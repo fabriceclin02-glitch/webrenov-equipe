@@ -125,7 +125,7 @@ def code(chemin, entetes=None, corps=None):
         return e.code
 
 
-ok(all(code(c) == 200 for c in ("/", "/gestion", "/classique", "/api/etat", "/api/gestion", f"/document?id={fa}", "/export?quoi=projets", "/export?quoi=paiements")), "toutes les pages et tous les exports répondent")
+ok(all(code(c) == 200 for c in ("/", "/gestion", "/classique", "/reglages", "/api/etat", "/api/gestion", "/api/messagerie", "/logo.png", "/favicon.ico", f"/document?id={fa}", "/export?quoi=projets", "/export?quoi=paiements")), "toutes les pages et tous les exports répondent")
 ok(code("/api/compta/connecter", {}, {"plateforme": "stripe", "cle": fausse}) == 403 and code("/api/gestion", {"Host": "pirate.example"}) == 403, "un autre site ne peut rien lire ni modifier")
 ok(code("/api/compta/projet", {"X-WR": "1"}, {"nom": "Par l'écran", "avec_agents": False}) == 200 and len(projets.projets()) == 3, "nouveau projet créé par l'écran")
 if "--demo" in sys.argv:

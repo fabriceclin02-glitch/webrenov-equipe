@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png">
 <title>Web Rénov Équipe — 8 agents sur votre ordinateur</title>
 <meta name="description" content="Huit agents travaillent sur votre ordinateur : prospection, maquettes, créations, envois avec votre propre Gmail, suivi des réponses et des paiements. Windows, macOS, Linux.">
 <meta property="og:title" content="Web Rénov Équipe"><meta property="og:image" content="affiche.jpg">
@@ -15,8 +15,8 @@ video{width:100%;aspect-ratio:16/9;border-radius:16px;border:1px solid var(--tra
 .prix{font-size:30px;font-weight:800;color:var(--cyan)}.petit{font-size:14px;color:var(--doux)}a{color:var(--cyan)}li{margin:5px 0}
 footer{border-top:1px solid var(--trait);padding:24px 0 40px;color:var(--doux);font-size:14px}
 </style></head><body><div class="cadre">
-<section><h1>Votre équipe de 8 agents, sur votre ordinateur</h1>
-<p class="chapo">Ils cherchent des entreprises, préparent leurs maquettes, créent flyers, cartes et petits logiciels, écrivent avec <b>votre propre adresse Gmail</b>, suivent les réponses et les paiements. Vous leur parlez un par un ou en groupe.</p>
+<section><img src="logo.png" alt="Logo WebRénov Équipe" width="132" height="132" style="border-radius:26px;display:block;margin:0 0 18px;box-shadow:0 0 40px #22d3ee40"><h1>Votre équipe de 8 agents, sur votre ordinateur</h1>
+<p class="chapo">Ils cherchent des entreprises, préparent leurs maquettes, créent flyers, cartes et petits logiciels, écrivent avec <b>votre propre adresse Gmail ou le service d'envoi de votre choix</b> (Brevo, SendGrid, Mailgun, Mailjet, Postmark, Resend, Amazon SES, OVH, IONOS, Zoho…), suivent les réponses et les paiements. Vous leur parlez un par un ou en groupe.</p>
 <p><a class="bouton" href="#telecharger">Télécharger</a> &nbsp; <a class="bouton sec" href="#video">Voir la présentation</a></p></section>
 <section id="video" style="padding-top:0"><video controls playsinline preload="metadata" poster="affiche.jpg" src="presentation.mp4"><a href="presentation.mp4">Télécharger la vidéo</a></video>
 <p class="petit">Démonstration avec des entreprises fictives ; les dernières secondes présentent les nouveautés. L'écran du logiciel et les limites d'envoi ont évolué depuis le tournage (voir les formules), et Atlas n'a pas d'accès libre à votre ordinateur : il exécute les missions prévues par le logiciel.</p></section>
@@ -24,7 +24,7 @@ footer{border-top:1px solid var(--trait);padding:24px 0 40px;color:var(--doux);f
 <div class="carte"><h3>Atlas · Super agent</h3><p>Exécute les missions : créations, logiciels, projets.</p></div><div class="carte"><h3>Margaux · Cheffe d'équipe</h3><p>Lance les cycles de travail et fait le point.</p></div>
 <div class="carte"><h3>Hugo · Prospecteur</h3><p>Cherche des entreprises dont le site est à moderniser.</p></div><div class="carte"><h3>Inès · Vérificatrice</h3><p>Ne garde que les e-mails publiés par l'entreprise et les vrais défauts.</p></div>
 <div class="carte"><h3>Léo · Créateur</h3><p>Fabrique les maquettes interactives.</p></div><div class="carte"><h3>Nina · Vidéaste</h3><p>Filme les maquettes avec voix off (module vidéo à installer à part).</p></div>
-<div class="carte"><h3>Paul · Expéditeur</h3><p>Envoie avec votre Gmail, dans vos horaires et les limites de votre formule.</p></div><div class="carte"><h3>Camille · Suivi clients</h3><p>Lit les réponses, les STOP, et dit qui relancer.</p></div></div></section>
+<div class="carte"><h3>Paul · Expéditeur</h3><p>Envoie avec votre Gmail ou votre service d'envoi (clé API), dans vos horaires et les limites de votre formule.</p></div><div class="carte"><h3>Camille · Suivi clients</h3><p>Lit les réponses, les STOP, et dit qui relancer.</p></div></div></section>
 <section><h2>Ce que contient le logiciel</h2><div class="grille">
 <div class="carte"><h3>Discussions</h3><p>Chaque agent, ou des groupes de 2 à 6. Routines programmées et demandes d'accord.</p></div>
 <div class="carte"><h3>Projets et comptabilité</h3><p>Devis, factures, paiements (saisie, fichier CSV, lecture de Stripe et PayPal) et analyse. Outil de suivi, non certifié.</p></div>
@@ -54,7 +54,7 @@ footer{border-top:1px solid var(--trait);padding:24px 0 40px;color:var(--doux);f
 <div class="carte"><h3>macOS</h3><p>Selon la puce de votre Mac.</p><a class="bouton" href="https://github.com/__DEPOT__/releases/latest/download/WebRenovEquipe-macOS-AppleSilicon.dmg">Puce Apple</a> <a class="bouton sec" href="https://github.com/__DEPOT__/releases/latest/download/WebRenovEquipe-macOS-Intel.dmg">Intel</a></div>
 <div class="carte"><h3>Linux 64 bits</h3><p>Ubuntu 22.04 ou plus récent.</p><a class="bouton" href="https://github.com/__DEPOT__/releases/latest/download/WebRenovEquipe-Linux-amd64.deb">Paquet .deb</a><p><a href="https://github.com/__DEPOT__/releases/latest/download/WebRenovEquipe-Linux-x86_64.tar.gz">Archive .tar.gz</a></p></div></div>
 <h3 style="margin-top:20px">Après l'installation</h3><ol class="petit">
-<li>Ouvrez « Réglages » : votre agence, votre tarif, puis <b>votre</b> adresse Gmail avec un « mot de passe d'application » Google, et testez la connexion. Chacun utilise son propre compte, rangé uniquement sur son ordinateur (chiffré sur Windows ; fichier réservé à votre session sur macOS et Linux).</li>
+<li>Ouvrez « Réglages » : votre agence, votre tarif, puis <b>votre</b> adresse Gmail avec un « mot de passe d'application » Google, ou la clé API de votre service d'envoi, et testez la connexion. Chacun utilise son propre compte, rangé uniquement sur son ordinateur (chiffré sur Windows ; fichier réservé à votre session sur macOS et Linux).</li>
 <li>Les envois restent suspendus tant que vous ne les activez pas. Vous êtes responsable du respect des règles de prospection de votre pays et des conditions de Gmail.</li>
 <li>Le logiciel n'est pas signé par un éditeur payant. Windows : « Informations complémentaires » puis « Exécuter quand même ». macOS : Réglages Système → Confidentialité et sécurité → « Ouvrir quand même ».</li></ol>
 <p class="petit">Android et iPhone ne sont pas pris en charge. <a href="https://github.com/__DEPOT__/releases/latest">Toutes les versions et leurs empreintes</a>.</p></section>

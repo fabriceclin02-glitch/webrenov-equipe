@@ -9,6 +9,9 @@ from .base import DATA, contexte_ssl, db, journal, config, dans_les_horaires, in
 STOP = "Si vous ne souhaitez pas recevoir d'autre message de ma part, répondez simplement STOP."
 
 def imap_connexion(c):
+    from . import messagerie
+    if not messagerie.est_gmail():      # les réponses et les doublons se lisent dans Gmail seulement
+        return None
     mdp = c.get("gmail", "mot_de_passe_application", fallback="").replace(" ", "")
     if os.environ.get("WEBRENOV_IMAP") == "aucun" or not mdp:
         return None
@@ -80,7 +83,7 @@ def html_de(corps, cid):
             out.append(f'<p><img src="cid:{cid[1:-1]}" width="600" style="max-width:100%;border-radius:10px" alt="Aperçu de la vidéo"></p>')
     return '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#1a1d2b;max-width:640px">' + "".join(out) + "</div>"
 
-def envoyer_message(c, a, sujet, corps, pieces=(), vignette=None, repondre_a=None):
+def envoyer_message(c, a, sujet, corps, pieces=(), vignette=None, repondre_a=None, html=None):
     msg = EmailMessage()
     msg["From"] = f"{c.get('identite','nom')} - {c.get('identite','marque')} <{c.get('identite','email')}>"
     msg["To"] = a; msg["Subject"] = sujet; msg["Date"] = formatdate(localtime=True)
@@ -89,7 +92,7 @@ def envoyer_message(c, a, sujet, corps, pieces=(), vignette=None, repondre_a=Non
         msg["In-Reply-To"] = repondre_a; msg["References"] = repondre_a
     msg.set_content(corps)
     cid = make_msgid(domain="webrenov.local") if vignette else None
-    msg.add_alternative(html_de(corps, cid), subtype="html")
+    msg.add_alternative(html or html_de(corps, cid), subtype="html")
     if vignette:
         msg.get_payload()[1].add_related(Path(vignette).read_bytes(), "image", "jpeg", cid=cid)
     for f in pieces:
@@ -101,11 +104,9 @@ def envoyer_message(c, a, sujet, corps, pieces=(), vignette=None, repondre_a=Non
         with smtplib.SMTP(h, int(port)) as s:
             s.send_message(msg)
     else:
-        mdp = c.get("gmail", "mot_de_passe_application", fallback="").replace(" ", "")
-        if not mdp:
-            raise RuntimeError("mot de passe d'application Gmail absent de config.ini")
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=contexte_ssl()) as s:
-            s.login(c.get("identite", "email"), mdp); s.send_message(msg)
+        from . import messagerie        # Gmail ou le fournisseur choisi dans les réglages (clé API au coffre)
+        with messagerie.ouvrir(messagerie.parametres(c), contexte_ssl()) as s:
+            s.send_message(msg)
     return msg["Message-ID"]
 
 def envoyes_aujourdhui(con):
