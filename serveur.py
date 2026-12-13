@@ -4,7 +4,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from equipe.base import DATA, DOSSIERS, RACINE, db, lire_json, internet_ok, dans_les_horaires, config, journal, reprendre_deja_contactes
-from equipe import bureau, chef, clipia, compta, expediteur, ia, messagerie, outils, pilote, projets, reglages, studio
+from equipe import bureau, chef, clipia, compta, expediteur, ia, messagerie, aws, outils, pilote, projets, reglages, studio
 
 PORT = int(os.environ.get("WEBRENOV_PORT", "8766"))
 try:     # la version du code chargée en mémoire : le lanceur la compare avec celle du disque
@@ -89,6 +89,13 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(200, reglages.vue())
         if u.path == "/api/outils":
             return self.envoyer(200, outils.vue())
+        if u.path == "/api/aws":
+            return self.envoyer(200, aws.vue())
+        if u.path == "/api/aws/activite":
+            try:
+                return self.envoyer(200, aws.activite())
+            except Exception as e:
+                return self.envoyer(502, {"erreur": str(e)[:200]})
         if u.path == "/api/messagerie":
             return self.envoyer(200, messagerie.vue())
         if u.path in ("/logo.png", "/favicon.ico"):
@@ -178,6 +185,18 @@ class H(BaseHTTPRequestHandler):
 
     def action(self, parts, d):
         nom = parts[0] if parts else ""
+        objectif_aws = aws.ordre(str(d.get("texte", ""))) if isinstance(d, dict) else None
+        if objectif_aws and (nom == "clipia" or (nom == "agent" and len(parts) == 3 and parts[2] == "message") or (nom == "groupe" and len(parts) == 3)):
+            # message écrit par le propriétaire : seule source possible d'une mission AWS
+            try:
+                rep = aws.confier(objectif_aws)["message"]
+            except ValueError as e:
+                rep = str(e)
+            if nom == "clipia":
+                return {"reponse": rep}
+            fil = parts[1] if nom == "agent" else f"groupe:{int(parts[1])}"
+            bureau.poster(fil, "moi", d["texte"]); bureau.poster(fil, "atlas" if nom == "groupe" else "agent", rep)
+            return {"ok": True}
         if nom == "clipia":
             if bureau.message_au_pilote(d["texte"], "clipia"):
                 return {"reponse": "Je transmets à Atlas, le seul qui touche au PC."}
@@ -208,6 +227,16 @@ class H(BaseHTTPRequestHandler):
                 return reglages.tester()
             if parts[1] == "oublier":
                 reglages.oublier_gmail(); return {"ok": True}
+            raise ValueError("action inconnue")
+        if nom == "aws" and len(parts) == 2:
+            if parts[1] == "enregistrer":
+                aws.enregistrer(d); return {"ok": True}
+            if parts[1] == "tester":
+                return aws.tester()
+            if parts[1] == "oublier":
+                aws.oublier(); return {"ok": True}
+            if parts[1] == "confier":           # clic du propriétaire
+                return aws.confier(d.get("objectif"))
             raise ValueError("action inconnue")
         if nom == "messagerie" and len(parts) == 2:
             if parts[1] == "enregistrer":

@@ -30,6 +30,9 @@ Dans « Réglages » : choisissez le modèle gratuit de Clipia (Ollama sur votre
 et le micro, et installez au choix des outils libres (GIMP, Inkscape, Krita, Blender, ArtCraft, Kdenlive, Shotcut, OBS, Audacity, FFmpeg, LibreOffice,
 Ollama ; modèles de création par IA depuis leur site officiel). Une fois FFmpeg installé, les agents montent seuls des clips.
 
+## Agents sur AWS
+Si vos agents Clipia tournent sur un serveur AWS (guide `source/deploiement/aws/GUIDE-AWS.md` du dépôt clipia) : Réglages → **Agents sur AWS**, collez l'adresse `https://….sslip.io` et le code d'accès, testez, puis confiez une mission (bouton, ou « AWS : … » écrit à Clipia ou à un agent). Une mission ne part que d'un message ou d'un clic du propriétaire.
+
 ## Sans Internet
 Discussions, tâches, projets, comptabilité, studio et logiciels créés restent disponibles. Recherche, vérification, envois, lecture des réponses,
 Stripe, PayPal et dictée au micro reprennent avec la connexion.

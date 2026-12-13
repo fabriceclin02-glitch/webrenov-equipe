@@ -32,6 +32,14 @@ input,textarea,select{background:#050506;border:1px solid var(--trait);border-ra
 <div class="l"><button type="button" class="b plein" data-tester-ia>Tester Clipia</button><button type="button" class="b" data-voix>🔊 Tester la voix</button><button type="button" class="b" data-micro>🎤 Tester le micro</button></div><p id="resultatIa" role="status"></p>
 <p class="petit">La voix qui parle utilise les voix de votre ordinateur et marche sans Internet. La dictée au micro passe par le navigateur (Edge ou Chrome) et demande Internet ; autorisez le micro quand il le demande.</p></section>
 <section class="boite" id="outils"><h2>6. Boîte à outils libre, à installer au choix</h2><p class="petit">Tout fonctionne sur votre ordinateur. Choisissez ce que vous voulez installer : une fenêtre s'ouvre et vous validez vous-même. Une fois FFmpeg installé, les agents montent seuls des clips (écrivez « crée un clip pour … »). Les modèles de création par IA demandent une carte graphique ; ils s'installent depuis leur site officiel et les agents ne les pilotent pas encore. Vérifiez la licence avant tout usage commercial.</p><div id="listeOutils"></div><p id="resultatOutils" role="status"></p></section>
+<section class="boite" id="aws"><h2>7. Agents sur AWS (Clipia)</h2>
+<p class="petit">Vos agents Clipia installés sur un serveur AWS travaillent seuls sur leur machine : ils naviguent (Chrome sans écran), lisent, remplissent des formulaires, écrivent des fichiers. Collez l'adresse et le code d'accès affichés dans le journal système de l'instance (EC2 → Instances → Actions → Surveiller et dépanner → Obtenir le journal système). Le code reste sur cet ordinateur et n'est jamais réaffiché. Une mission ne part que de vous : bouton ci-dessous, ou message « AWS : … » à Clipia ou à un agent.</p>
+<div class="g"><label>Adresse du serveur<input id="awsAdresse" placeholder="https://13-37-42-1.sslip.io"></label><label>Code d'accès (16 chiffres)<input type="password" id="awsCode" inputmode="numeric" autocomplete="new-password" placeholder="saisi par vous"></label></div>
+<p id="awsEtat"></p>
+<div class="l"><button type="button" class="b plein" data-aws-tester>Enregistrer et tester</button><button type="button" class="b rouge" data-aws-oublier>Délier</button></div>
+<label>Mission à confier aux agents AWS<textarea id="awsMission" rows="3" placeholder="Ex. : cherche 10 artisans du bâtiment à Sedan qui n'ont pas de site et note leurs coordonnées publiques"></textarea></label>
+<div class="l"><button type="button" class="b" data-aws-confier>Confier la mission</button><a class="b" id="awsDirect" target="_blank" rel="noopener" hidden>Voir les agents en direct</a></div>
+<p id="resultatAws" role="status"></p><div id="awsMissions"></div></section>
 <div class="l"><button type="submit" class="b plein">Enregistrer les réglages</button><a class="b" href="/gestion">Paiements : Stripe, PayPal…</a></div>
 <p class="petit" id="dossier"></p>
 </form></main>
@@ -97,6 +105,21 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  try{if(b.hasAttribute("data-fournisseur-tester")){await enregistrer();await api("messagerie/enregistrer",{fournisseur:$("#fournisseur").value,identifiant:$("#fIdent").value,cle:$("#fCle").value,hote:$("#fHote").value,port:$("#fPort").value});$("#fCle").value="";direF("Test en cours…",true);const j=await api("messagerie/tester",{});direF(j.message,j.ok);chargerMessagerie().then(()=>direF(j.message,j.ok))}
  else if(b.hasAttribute("data-fournisseur-oublier")){if(confirm("Effacer la clé de ce fournisseur et revenir à Gmail ?")){await api("messagerie/oublier",{});await chargerMessagerie();direF("",true);dire("Les mails repartent par Gmail.",true)}}}catch(x){direF(x.message,false)}});
 chargerMessagerie().catch(()=>{});
+function direA(t,bon){const p=$("#resultatAws");p.textContent=t;p.className=bon?"ok":"non"}
+let minuterieAws;
+async function chargerAws(){const v=await api("aws");$("#awsAdresse").value=v.adresse||"";
+ $("#awsEtat").innerHTML="";const e=document.createElement("span");e.className=v.relie?"ok":"petit";e.textContent=v.relie?"Relié (code enregistré, laissez vide pour le garder).":"Pas encore relié.";$("#awsEtat").append(e);
+ const a=$("#awsDirect");a.hidden=!v.relie;if(v.relie)a.href=v.adresse+"/agents";
+ $("#awsMissions").replaceChildren(...v.missions.slice(0,8).map(m=>{const d=document.createElement("div");d.className="avis";d.style.borderColor=m.etat==="terminé"?"var(--ok)":m.etat==="en cours"?"var(--att)":"var(--non)";
+  const t=document.createElement("strong");t.textContent=m.objectif;const i=document.createElement("div");i.className="petit";i.textContent=m.etat+" · "+m.debut.replace("T"," ")+(m.etapes.length?" · "+m.etapes[m.etapes.length-1]:"");d.append(t,i);
+  if(m.resultat){const r=document.createElement("div");r.textContent=m.resultat;d.append(r)}return d}));
+ clearTimeout(minuterieAws);if(v.missions.some(m=>m.etat==="en cours"))minuterieAws=setTimeout(()=>chargerAws().catch(()=>{}),4000)}
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ try{if(b.hasAttribute("data-aws-tester")){await api("aws/enregistrer",{adresse:$("#awsAdresse").value,code:$("#awsCode").value});$("#awsCode").value="";direA("Test en cours…",true);const j=await api("aws/tester",{});direA(j.message,j.ok);chargerAws()}
+ else if(b.hasAttribute("data-aws-oublier")){if(confirm("Délier les agents AWS de ce logiciel ?")){await api("aws/oublier",{});direA("Agents AWS déliés.",true);chargerAws()}}
+ else if(b.hasAttribute("data-aws-confier")){const j=await api("aws/confier",{objectif:$("#awsMission").value});$("#awsMission").value="";direA(j.message,true);chargerAws()}}catch(x){direA(x.message,false)}});
+chargerAws().catch(()=>{});
+
 chargerOutils().catch(()=>{});
 chargerIa(true).catch(()=>{});
 charger().catch(()=>dire("L'équipe ne répond pas : lancez le logiciel puis rechargez cette page.",false));

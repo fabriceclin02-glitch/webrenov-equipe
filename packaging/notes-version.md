@@ -2,11 +2,13 @@ Web Rénov Équipe 2.2.0
 
 Nouveautés
 - Envoi des e-mails : en plus de Gmail, les agents peuvent envoyer par Brevo, SendGrid, Mailgun (Europe ou États-Unis), Mailjet, Postmark, Resend, Amazon SES, OVHcloud, IONOS, Zoho ou tout autre serveur SMTP, avec votre propre clé API (Réglages → Envoi des e-mails). La clé est gardée au coffre et n'est jamais réaffichée ; « Tester la clé » vérifie la connexion sans envoyer de message.
+- Agents sur AWS : reliez vos agents Clipia installés sur un serveur AWS (Réglages → Agents sur AWS : adresse + code d'accès, gardé au coffre). Confiez-leur une mission par un bouton ou en écrivant « AWS : … » ; ils travaillent seuls sur leur machine (navigateur sans écran, fichiers) et vous suivez l'avancement.
 - ArtCraft (atelier libre de création d'images et de vidéos par IA) dans la boîte à outils.
 - Nouveau logo.
 
 Limites connues
 - Avec un autre fournisseur que Gmail, les réponses et les doublons ne sont pas lus automatiquement : la liste « à ne plus contacter » du logiciel reste appliquée.
+- Agents AWS : essayés contre un faux serveur Clipia local, pas encore contre un vrai serveur AWS.
 - Les fournisseurs n'ont pas été essayés avec de vrais comptes : la connexion a été testée sur un faux serveur SMTP local.
 
 Depuis la 2.1.1
