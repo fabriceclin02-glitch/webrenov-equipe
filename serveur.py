@@ -4,7 +4,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from equipe.base import DATA, DOSSIERS, RACINE, db, lire_json, internet_ok, dans_les_horaires, config, journal, reprendre_deja_contactes
-from equipe import bureau, chef, clipia, compta, expediteur, ia, outils, pilote, projets, reglages, studio
+from equipe import bureau, chef, clipia, compta, expediteur, ia, messagerie, outils, pilote, projets, reglages, studio
 
 PORT = int(os.environ.get("WEBRENOV_PORT", "8766"))
 try:     # la version du code chargée en mémoire : le lanceur la compare avec celle du disque
@@ -89,6 +89,11 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(200, reglages.vue())
         if u.path == "/api/outils":
             return self.envoyer(200, outils.vue())
+        if u.path == "/api/messagerie":
+            return self.envoyer(200, messagerie.vue())
+        if u.path in ("/logo.png", "/favicon.ico"):
+            f = RACINE / ("logo.png" if u.path == "/logo.png" else "icone.ico")
+            return self.envoyer(200, f.read_bytes(), "image/png" if u.path == "/logo.png" else "image/x-icon")
         if u.path == "/api/ia":
             return self.envoyer(200, ia.vue())
         if u.path == "/api/gestion":
@@ -203,6 +208,14 @@ class H(BaseHTTPRequestHandler):
                 return reglages.tester()
             if parts[1] == "oublier":
                 reglages.oublier_gmail(); return {"ok": True}
+            raise ValueError("action inconnue")
+        if nom == "messagerie" and len(parts) == 2:
+            if parts[1] == "enregistrer":
+                messagerie.enregistrer(d); return {"ok": True}
+            if parts[1] == "tester":
+                return messagerie.tester()
+            if parts[1] == "oublier":
+                messagerie.oublier(); return {"ok": True}
             raise ValueError("action inconnue")
         if nom == "ia" and len(parts) == 2:
             if parts[1] == "choisir":

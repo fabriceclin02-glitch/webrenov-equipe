@@ -8,7 +8,7 @@ CHAMPS = {"identite": ("nom", "marque", "adresse", "telephone", "email", "offre"
           "regles": ("max_par_jour", "jours", "heure_debut", "heure_fin", "ecart_minutes"), "formule": ("niveau",),
           "recherche": ("metiers", "villes"), "ia": ("mode", "adresse", "modele")}
 OBLIGATOIRES = [("nom", "votre nom"), ("marque", "le nom de votre agence"), ("adresse", "votre adresse"), ("telephone", "votre téléphone"),
-                ("email", "votre adresse Gmail"), ("offre", "votre tarif")]
+                ("email", "votre adresse e-mail d'envoi"), ("offre", "votre tarif")]
 
 def manques():
     c = config()
@@ -83,6 +83,9 @@ def oublier_gmail():
 
 def tester():
     """Vérifie la connexion Gmail (envoi et lecture) sans envoyer le moindre message."""
+    from . import messagerie
+    if not messagerie.est_gmail():
+        return messagerie.tester()
     c = config()
     adresse, mdp = c.get("identite", "email", fallback=""), c.get("gmail", "mot_de_passe_application", fallback="")
     if not adresse or not mdp:

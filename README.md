@@ -1,10 +1,10 @@
 # Web Rénov Équipe — 8 agents
 
 Huit agents qui travaillent seuls sur votre ordinateur tant que le logiciel est lancé : recherche d'entreprises, maquettes, créations,
-envois avec **votre** Gmail, suivi des réponses, projets et paiements.
+envois avec **votre** Gmail ou le service d'envoi de votre choix (clé API), suivi des réponses, projets et paiements.
 
 ## Première utilisation
-1. Ouvrez **Réglages** : votre agence, votre tarif, votre adresse Gmail et un « mot de passe d'application » Google, puis testez.
+1. Ouvrez **Réglages** : votre agence, votre tarif, puis l'envoi des e-mails : votre adresse Gmail avec un « mot de passe d'application » Google, ou un service d'envoi (Brevo, SendGrid, Mailgun, Mailjet, Postmark, Resend, Amazon SES, OVHcloud, IONOS, Zoho, autre SMTP) avec votre clé API, puis testez.
 2. Les envois restent suspendus tant que vous ne les activez pas (agent Paul, ou en lui écrivant « active les envois »).
 3. Fermer la fenêtre n'arrête pas les agents. « Quitter le logiciel » les arrête. Sous Windows, l'installateur propose de les démarrer avec Windows.
 
@@ -27,7 +27,7 @@ Exemples : « ouvre Google, tape YouTube, lance YouTube et cherche la création 
 
 ## Clipia, voix et boîte à outils
 Dans « Réglages » : choisissez le modèle gratuit de Clipia (Ollama sur votre ordinateur, ou un service en ligne avec votre clé), testez la voix
-et le micro, et installez au choix des outils libres (GIMP, Inkscape, Krita, Blender, Kdenlive, Shotcut, OBS, Audacity, FFmpeg, LibreOffice,
+et le micro, et installez au choix des outils libres (GIMP, Inkscape, Krita, Blender, ArtCraft, Kdenlive, Shotcut, OBS, Audacity, FFmpeg, LibreOffice,
 Ollama ; modèles de création par IA depuis leur site officiel). Une fois FFmpeg installé, les agents montent seuls des clips.
 
 ## Sans Internet
@@ -35,7 +35,7 @@ Discussions, tâches, projets, comptabilité, studio et logiciels créés resten
 Stripe, PayPal et dictée au micro reprennent avec la connexion.
 
 ## Vos données
-Elles restent sur votre ordinateur. Mot de passe Gmail et clés de paiement : chiffrés par Windows ; sur macOS et Linux, fichier réservé à votre session.
+Elles restent sur votre ordinateur. Mot de passe Gmail, clés d'envoi d'e-mails et clés de paiement : chiffrés par Windows ; sur macOS et Linux, fichier réservé à votre session.
 La comptabilité est un outil de suivi, non certifié. Vous êtes responsable du respect des règles de prospection de votre pays.
 
 ## Module vidéo (facultatif, depuis les sources)

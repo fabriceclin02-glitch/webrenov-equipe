@@ -9,6 +9,9 @@ from .base import DATA, contexte_ssl, db, journal, config, dans_les_horaires, in
 STOP = "Si vous ne souhaitez pas recevoir d'autre message de ma part, répondez simplement STOP."
 
 def imap_connexion(c):
+    from . import messagerie
+    if not messagerie.est_gmail():      # les réponses et les doublons se lisent dans Gmail seulement
+        return None
     mdp = c.get("gmail", "mot_de_passe_application", fallback="").replace(" ", "")
     if os.environ.get("WEBRENOV_IMAP") == "aucun" or not mdp:
         return None
@@ -101,11 +104,9 @@ def envoyer_message(c, a, sujet, corps, pieces=(), vignette=None, repondre_a=Non
         with smtplib.SMTP(h, int(port)) as s:
             s.send_message(msg)
     else:
-        mdp = c.get("gmail", "mot_de_passe_application", fallback="").replace(" ", "")
-        if not mdp:
-            raise RuntimeError("mot de passe d'application Gmail absent de config.ini")
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=contexte_ssl()) as s:
-            s.login(c.get("identite", "email"), mdp); s.send_message(msg)
+        from . import messagerie        # Gmail ou le fournisseur choisi dans les réglages (clé API au coffre)
+        with messagerie.ouvrir(messagerie.parametres(c), contexte_ssl()) as s:
+            s.send_message(msg)
     return msg["Message-ID"]
 
 def envoyes_aujourdhui(con):

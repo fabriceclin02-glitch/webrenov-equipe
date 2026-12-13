@@ -30,6 +30,8 @@ CATALOGUE = [
  _o("ollama", "Ollama (modèles de texte)", "Intelligence artificielle", "Le cerveau local de Clipia et des agents.", "MIT (chaque modèle a sa licence)", "programme + 0,4 à 2 Go par modèle",
     "tout ordinateur (petits modèles)", "https://ollama.com/download", "Ollama.Ollama", "ollama", "", ("ollama",), ("Programs\\Ollama",)),
  # modèles de création par IA : lourds, installation depuis leur site officiel ; les agents ne les pilotent pas encore
+ _o("artcraft", "ArtCraft", "IA images et vidéo", "Atelier de création d'images et de vidéos par IA : composer en 2D, mettre en scène en 3D, choisir le modèle.",
+    "MIT ou Apache 2.0 (logiciel ; chaque modèle a ses conditions)", "taille : voir le site", "Windows, macOS, Linux ; certains modèles sont en ligne (compte chez leur fournisseur)", "https://getartcraft.com/"),
  _o("comfyui", "ComfyUI", "IA images et vidéo", "Atelier local pour les modèles d'images et de vidéo.", "GPL", "plusieurs Go", "carte graphique nécessaire", "https://www.comfy.org/download"),
  _o("flux", "FLUX.1 schnell", "IA images et vidéo", "Création d'images.", "Apache 2.0", "plus de 10 Go", "carte graphique nécessaire", "https://huggingface.co/black-forest-labs/FLUX.1-schnell"),
  _o("wan", "Wan 2.2", "IA images et vidéo", "Création de vidéos.", "Apache 2.0", "plus de 10 Go", "carte graphique puissante nécessaire", "https://github.com/Wan-Video/Wan2.2"),

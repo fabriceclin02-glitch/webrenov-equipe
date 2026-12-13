@@ -29,6 +29,7 @@ jobs:
       - run: python tests/essai_comptabilite.py
       - run: python tests/essai_hugo.py
       - run: python tests/essai_pilote.py
+      - run: python tests/essai_messagerie.py
       - id: v
         run: echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
 

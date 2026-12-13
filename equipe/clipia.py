@@ -79,8 +79,11 @@ def lancer_le_travail(brut):
     bloque = []
     if chef.charger()["paul"]["reglages"].get("pause"):
         bloque.append("les envois sont en pause (dis « active les envois »)")
-    if not config().get("gmail", "mot_de_passe_application", fallback="").strip():
-        bloque.append("Gmail n'est pas relié (menu « Réglages et Gmail »)")
+    from . import messagerie
+    try:
+        messagerie.parametres()
+    except RuntimeError:
+        bloque.append("l'envoi des e-mails n'est pas relié (menu « Réglages », Gmail ou un autre fournisseur)")
     return ("C'est parti" + (f" sur {lieu[0]}" if lieu else "") + " : Hugo cherche des artisans du bâtiment, Inès les vérifie, Léo fait les maquettes et Nina les vidéos. "
             "Suis le travail dans « L'équipe en direct »." + (" Pour que Paul envoie : " + " et ".join(bloque) + "." if bloque else ""))
 
